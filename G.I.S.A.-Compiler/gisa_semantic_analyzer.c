@@ -1960,6 +1960,72 @@ void ident_symbolizer(Node * node) {
 
             
             
+        } else if (node->son->token.token_number == OP_ADDEQ || node->son->token.token_number == OP_SUBEQ) {
+            if (is_modifiable_lvalue(node->son->brother->son->brother)) {
+                if (is_scalar(node->son->brother->son->son) && is_number(node->son->brother->brother->son->son)) {
+                    Node * saving_type = copy_tree(node->son->brother->son->son);
+                    if (node->son->brother->son->son->token.token_number == KW_POINTER) {
+                        if (type_tree_size(node->son->brother->son->son->son) == 0) {   // 포인터의 son 타입의 사이즈를 검사한다. 0일 경우, 사이즈를 알 수 없는 불완전 타입이라는 의미이므로 오류처리한다.
+                            printf("오류: type size가 없는 void 타입을 가리키는 포인터에 연산을 시도하고 있습니다. 종료합니다.\n");
+                            exit(1);
+                        }
+                        
+                        node->son->brother->brother = int_promotion(node->son->brother->brother);   // 인자2 정수승격
+                    } else {
+                        node->son->brother = int_promotion(node->son->brother);   // 인자1 정수승격
+                        node->son->brother->brother = int_promotion(node->son->brother->brother);   // 인자2 정수승격
+
+                        type_checking_binop(node);
+                    }
+                    Node * type = node_maker(saving_type, NULL, SEM_TYPE, 0);
+                    type->brother = node->son;
+                    node->son = type;
+                } else {
+                    printf("ERROR: 잘못된 타입을 사용중입니다.\n");
+                    exit(1);
+                }
+            } else {
+                printf("ERROR: Modifiable lvalue가 아닌 토큰 <%d, %d>에 값 대입중. 종료합니다.\n", node->son->brother->son->brother->token.token_number, node->son->brother->son->brother->token.token_value);
+                exit(1);
+            }
+        } else if (node->son->token.token_number >= OP_MULEQ && node->son->token.token_number <= OP_XOREQ) {
+            if (is_modifiable_lvalue(node->son->brother->son->brother)) {
+                if (is_number(node->son->brother->son->son) && is_number(node->son->brother->brother->son->son)) {
+                    Node * saving_type = copy_tree(node->son->brother->son->son);
+                    node->son->brother = int_promotion(node->son->brother);   // 인자1 정수승격
+                    node->son->brother->brother = int_promotion(node->son->brother->brother);   // 인자2 정수승격
+
+                    type_checking_binop(node);
+                    
+                    Node * type = node_maker(saving_type, NULL, SEM_TYPE, 0);
+                    type->brother = node->son;
+                    node->son = type;
+                } else {
+                    printf("ERROR: 잘못된 타입을 사용중입니다.\n");
+                    exit(1);
+                }
+            } else {
+                printf("ERROR: Modifiable lvalue가 아닌 토큰 <%d, %d>에 값 대입중. 종료합니다.\n", node->son->brother->son->brother->token.token_number, node->son->brother->son->brother->token.token_value);
+                exit(1);
+            }
+        } else if (node->son->token.token_number == OP_SHLEQ || node->son->token.token_number == OP_ASREQ) {
+            if (is_modifiable_lvalue(node->son->brother->son->brother)) {
+                if (is_number(node->son->brother->son->son) && is_number(node->son->brother->brother->son->son)) {
+                    Node * saving_type = copy_tree(node->son->brother->son->son);
+                    node->son->brother = int_promotion(node->son->brother);   // 인자1 정수승격
+                    node->son->brother->brother = int_promotion(node->son->brother->brother);   // 인자2 정수승격
+                    
+                    Node * type = node_maker(saving_type, NULL, SEM_TYPE, 0);
+                    type->brother = node->son;
+                    node->son = type;
+                } else {
+                    printf("ERROR: 잘못된 타입을 사용중입니다.\n");
+                    exit(1);
+                }
+            } else {
+                printf("ERROR: Modifiable lvalue가 아닌 토큰 <%d, %d>에 값 대입중. 종료합니다.\n", node->son->brother->son->brother->token.token_number, node->son->brother->son->brother->token.token_value);
+                exit(1);
+            }
         } else if (node->son->token.token_number == NT_CAST) {
             if (node->son->son->token.token_number != KW_VOID && ((!is_scalar(node->son->son) || !is_scalar(node->son->brother->son->son)))) {
                 printf("오류: 비스칼라 타입이 관여된 캐스팅을 시도하고 있습니다. 종료합니다.\n");
@@ -3290,7 +3356,6 @@ Node * semantic_analyzer(Node * parse_input, char * symbast_name)
     }
 
 
-    reverting_compound_assign(parse_input);
     symbolized_ast = parse_input;
     push();
     ident_symbolizer(symbolized_ast);
