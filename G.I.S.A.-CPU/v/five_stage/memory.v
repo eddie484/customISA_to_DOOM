@@ -24,7 +24,7 @@
 	
 	wire dmen_using;
 	
-	assign dmen_using = (valE_in == `MEMM_UART) ? 1'b0 : dmen_DMEM;
+	assign dmen_using = (valE_in == `MEMM_UART || (valE_in[31:17] == `MEMM_HDMI)) ? 1'b0 : dmen_DMEM;
 	
 	
 	dmem dmem_module (clk, nRESET, valE_in, dmsize_in, dmsext_in, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_using, dmrw_DMEM, dmsext_DMEM, valM_out);
