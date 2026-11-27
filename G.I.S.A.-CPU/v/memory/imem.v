@@ -10,7 +10,7 @@
 	wire [31:0] imem_read;
 	
 	
-	imem_ram_1port imem_ram_1port_module (.data(32'b0), .address(pc_in[12:2]), .wren(1'b0), .clock(clk), .clken(!stall_F), .q(imem_read));
+	imem_ram_1port imem_ram_1port_module (.data(32'b0), .address(pc_in[14:2]), .wren(1'b0), .clock(clk), .clken(!stall_F), .q(imem_read));
 
 	assign instr_out = imem_read;
 
