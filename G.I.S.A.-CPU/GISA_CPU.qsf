@@ -62,8 +62,6 @@ set_global_assignment -name VERILOG_FILE v/computation/divider/left_shifter_64b.
 set_global_assignment -name VERILOG_FILE v/computation/divider/csa.v
 set_global_assignment -name VERILOG_FILE v/computation/divider/counter_32b.v
 set_global_assignment -name VERILOG_FILE v/memory/reg_file.v
-set_global_assignment -name PWRMGT_VOLTAGE_OUTPUT_FORMAT "LINEAR FORMAT"
-set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
 set_global_assignment -name VERILOG_FILE v/memory/imem.v
 set_global_assignment -name VERILOG_FILE v/memory/dmem.v
 set_global_assignment -name VERILOG_FILE v/pipeline.v
@@ -73,6 +71,18 @@ set_global_assignment -name IP_FILE ip/imem_ram_1port.ip
 set_global_assignment -name IP_FILE ip/dmem_ram_1port.ip
 set_global_assignment -name IP_FILE ip/pll.ip
 set_global_assignment -name VERILOG_FILE v/GISA_CPU_tb.v
+set_global_assignment -name VERILOG_FILE v/uart/uart_wrapper.v
+set_global_assignment -name VERILOG_FILE resource/hdmi/v/video_sync_generator.v
+set_global_assignment -name VERILOG_FILE resource/hdmi/v/vga_controller.v
+set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_WRITE_WDATA.v
+set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_HDMI_Config.v
+set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_Controller.v
+set_global_assignment -name SYSTEMVERILOG_FILE resource/hdmi/v/hyper_pipe.sv
+set_global_assignment -name IP_FILE resource/hdmi/ip/sys_pll.ip
+set_global_assignment -name IP_FILE resource/hdmi/ip/img_data_2port.ip
+set_global_assignment -name IP_FILE resource/hdmi/ip/img_index_2port.ip
+set_global_assignment -name PWRMGT_VOLTAGE_OUTPUT_FORMAT "LINEAR FORMAT"
+set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"
 set_global_assignment -name EDA_TEST_BENCH_TOP_MODULE GISA_CPU_tb -section_id testbenchSet
 set_global_assignment -name EDA_TEST_BENCH_FILE v/GISA_CPU_tb.v -section_id testbenchSet
 set_instance_assignment -name PARTITION_COLOUR 4294941637 -to GISA_CPU -entity GISA_CPU
@@ -113,7 +123,6 @@ set_instance_assignment -name IO_STANDARD "1.1-V" -to switch -entity GISA_CPU_on
 set_global_assignment -name PROJECT_IP_REGENERATION_POLICY NEVER_REGENERATE_IP
 set_location_assignment PIN_DJ35 -to CLOCK0_50 -comment IOBANK_2A_T
 set_instance_assignment -name IO_STANDARD "1.1-V" -to CLOCK0_50 -entity GISA_CPU_onboard
-set_global_assignment -name VERILOG_FILE v/uart/uart_wrapper.v
 set_location_assignment PIN_BR19 -to rdx -comment IOBANK_6E
 set_location_assignment PIN_CJ1 -to tdx -comment IOBANK_6F
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to tdx -entity GISA_CPU_onboard
@@ -194,12 +203,3 @@ set_location_assignment PIN_BT1 -to HDMI_I2C_SCL
 set_location_assignment PIN_BW2 -to HDMI_I2C_SDA
 set_location_assignment PIN_CF2 -to HDMI_TX_INT
 set_location_assignment PIN_CB2 -to HDMI_I2S
-set_global_assignment -name VERILOG_FILE resource/hdmi/v/video_sync_generator.v
-set_global_assignment -name VERILOG_FILE resource/hdmi/v/vga_controller.v
-set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_WRITE_WDATA.v
-set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_HDMI_Config.v
-set_global_assignment -name VERILOG_FILE resource/hdmi/v/I2C_Controller.v
-set_global_assignment -name SYSTEMVERILOG_FILE resource/hdmi/v/hyper_pipe.sv
-set_global_assignment -name IP_FILE resource/hdmi/ip/sys_pll.ip
-set_global_assignment -name IP_FILE resource/hdmi/ip/img_index.ip
-set_global_assignment -name IP_FILE resource/hdmi/ip/img_data_2port.ip

@@ -720,7 +720,7 @@ Altera and sold by Altera or its authorized distributors.-->
         <ipxact:parameter parameterId="GUI_MIFfilename" type="string">
           <ipxact:name>GUI_MIFfilename</ipxact:name>
           <ipxact:displayName>File name</ipxact:displayName>
-          <ipxact:value>C:/altera_pro/25.3.1/project/GISA/GISA_CPU/mif/dmem_ram_1port_reset.mif</ipxact:value>
+          <ipxact:value>mif/dmem_ram_1port_reset.mif</ipxact:value>
         </ipxact:parameter>
       </ipxact:parameters>
     </altera:altera_module_parameters>

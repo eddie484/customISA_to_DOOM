@@ -596,7 +596,7 @@ Altera and sold by Altera or its authorized distributors.-->
         <ipxact:parameter parameterId="GUI_MIFfilename" type="string">
           <ipxact:name>GUI_MIFfilename</ipxact:name>
           <ipxact:displayName>File name</ipxact:displayName>
-          <ipxact:value>C:/Users/eddie/AppData/Local/quartus/GISA_CPU_from_pc/mif/program.mif</ipxact:value>
+          <ipxact:value>mif/program.mif</ipxact:value>
         </ipxact:parameter>
       </ipxact:parameters>
     </altera:altera_module_parameters>
