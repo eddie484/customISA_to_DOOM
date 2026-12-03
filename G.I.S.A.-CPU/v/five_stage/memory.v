@@ -9,7 +9,7 @@
 	미리 처리하여 결과를 내보낸다.
 */
 
-(* keep_hierarchy *) module memory (clk, nRESET, load_in, lk_in, valE_in, dmsize_in, dmsext_in, PCplus4, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM, valM_out);
+(* keep_hierarchy *) module memory (clk, nRESET, load_in, lk_in, valE_in, dmsize_in, dmsext_in, PCplus4, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM, valM_out, byte_enabled_DMEM, shifted_wdata_DMEM);
 
 	input clk, nRESET;
 	input [31:0] valE_in, PCplus4;
@@ -22,12 +22,19 @@
 	
 	(* keep *) output [31:0] valM_out;
 	
+	(* keep *) output [3:0] byte_enabled_DMEM;
+	(* keep *) output [31:0] shifted_wdata_DMEM;
+	
+	
 	wire dmen_using;
 	
-	assign dmen_using = (valE_in == `MEMM_UART || (valE_in[31:17] == `MEMM_HDMI_DATA) || (valE_in[31:10] == `MEMM_HDMI_INDEX)) ? 1'b0 : dmen_DMEM;
+	wire [10:0] addr_DMEM;
+	
+	assign dmen_using = (valE_DMEM[31:28] == 4'hf) ? 1'b0 : dmen_DMEM;
 	
 	
-	dmem dmem_module (clk, nRESET, valE_in, dmsize_in, dmsext_in, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_using, dmrw_DMEM, dmsext_DMEM, valM_out);
-	
+	byte_enabler byte_enable_module (clk, nRESET, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, byte_enabled_DMEM, shifted_wdata_DMEM, addr_DMEM);
+	dmem dmem_module (clk, nRESET, valE_in, dmsize_in, dmsext_in, addr_DMEM, shifted_wdata_DMEM, byte_enabled_DMEM, dmen_using, dmrw_DMEM, dmsext_DMEM, valM_out);
+
 	
 endmodule
