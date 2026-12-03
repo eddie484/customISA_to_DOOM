@@ -1,14 +1,14 @@
 `include "defines.v"
 
-(* noprune *) (* keep_hierarchy *) module GISA_CPU (clk, nRESET, uart_receive, reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15, dmrw_DMEM, dmen_DMEM, valE_DMEM, byte_enabled_DMEM, shifted_wdata_DMEM, is_finished_SDRAM, read_SDRAM);
-	
+(* noprune *) (* keep_hierarchy *) module GISA_CPU (clk, nRESET, uart_receive, reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15, dmrw_DMEM, dmen_DMEM, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmsext_DMEM, is_finished_SDRAM, read_SDRAM);
+
 	input clk, nRESET;
 	input [32:0] uart_receive;
 	
-	output dmrw_DMEM, dmen_DMEM;
+	output dmrw_DMEM, dmen_DMEM, dmsext_DMEM;
+	output [1:0] dmsize_DMEM;
 	output [31:0] reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15;
-	output [31:0] valE_DMEM, shifted_wdata_DMEM;
-	output [3:0] byte_enabled_DMEM;
+	output [31:0] valE_DMEM, wdata_DMEM;
 	
 	input is_finished_SDRAM;
 	input [31:0] read_SDRAM;
@@ -20,15 +20,16 @@
 
 	// ----- Pipeline Controller -----
 	
-	wire stall_F, stall_D, stall_E;
-	wire bubble_D, bubble_E, bubble_M;
+	wire stall_F, stall_D, stall_E, stall_M;
+	wire bubble_D, bubble_E, bubble_M, bubble_W;
 	
 	wire [5:0] icode_D, icode_E;
 	wire [3:0] rA_D, rB_D, rD_E;
-	wire mispred_E, cal_finished_E;
+	wire mispred_E, cal_finished_E, dmen_M;
 	
+	wire [31:0] valE_M;
 	
-	pipeline_controller pipecon_module (icode_D, icode_E, rA_D, rB_D, rD_E, mispred_E, cal_finished_E, stall_F, stall_D, stall_E, bubble_D, bubble_E, bubble_M);
+	pipeline_controller pipecon_module (icode_D, icode_E, rA_D, rB_D, rD_E, mispred_E, cal_finished_E, valE_M[31:26], dmen_M, is_finished_SDRAM, stall_F, stall_D, stall_E, stall_M, bubble_D, bubble_E, bubble_M, bubble_W);
 	
 	
 	
@@ -86,7 +87,7 @@
 	
 	// ----- Memory Level -----
 	
-	wire [31:0] valE_M, valM_DMEM, valM_M, PCplus4_M;
+	wire [31:0] valM_DMEM, valM_M, PCplus4_M;
 	wire [5:0] icode_M;
 	wire [1:0] dmsize_M;
 	wire load_M, lk_M, dmsext_M;
@@ -98,10 +99,10 @@
 	
 	
 	
-	pipereg_M PR_M (clk, nRESET, bubble_M, icode_E, load_E, dmen_E, dmrw_E, lk_E, valE_E, wdata_E, dmsize_E, dmsext_E, PCplus4_E, rD_E, wben_E, icode_M, load_M, lk_M, valE_M, dmsize_M, dmsext_M, PCplus4_M, rD_M, wben_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM);
+	pipereg_M PR_M (clk, nRESET, stall_M, bubble_M, icode_E, load_E, dmen_E, dmrw_E, lk_E, valE_E, wdata_E, dmsize_E, dmsext_E, PCplus4_E, rD_E, wben_E, icode_M, load_M, lk_M, valE_M, dmsize_M, dmsext_M, PCplus4_M, rD_M, wben_M, dmen_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM);
 
-	memory M (clk, nRESET, load_M, lk_M, valE_M, dmsize_M, dmsext_M, PCplus4_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM, valM_DMEM, byte_enabled_DMEM, shifted_wdata_DMEM);
-	
+	memory M (clk, nRESET, valE_M, dmsize_M, dmsext_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM, valM_DMEM);
+
 	assign valM_M = (valE_M == `MEMM_UART || valE_M == `MEMM_UART_STATUS) ? uart_receive : (valE_M[31:26] == 6'b1111_01) ? read_SDRAM : valM_DMEM;
 	assign fwd_M = lk_M ? PCplus4_M : (load_M ? valM_M : valE_M);
 
@@ -112,7 +113,7 @@
 	wire [5:0] icode_W;
 	wire load_W, lk_W;
 	
-	pipereg_W PR_W (clk, nRESET, icode_M, load_M, lk_M, valE_M, valM_M, PCplus4_M, rD_M, wben_M, icode_W, load_W, lk_W, valE_W, valM_W, PCplus4_W, rD_W, wben_W);
+	pipereg_W PR_W (clk, nRESET, bubble_W, icode_M, load_M, lk_M, valE_M, valM_M, PCplus4_M, rD_M, wben_M, icode_W, load_W, lk_W, valE_W, valM_W, PCplus4_W, rD_W, wben_W);
 
 	write_back W (load_W, lk_W, valE_W, valM_W, PCplus4_W, valD_W);
 	

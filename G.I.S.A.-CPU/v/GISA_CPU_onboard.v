@@ -9,9 +9,9 @@
 	wire [31:0] reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15;
 	
 	wire [32:0] uart_receive;
-	wire dmrw_DMEM, dmen_DMEM;
+	wire dmrw_DMEM, dmen_DMEM, dmsext_DMEM;
 	wire [31:0] valE_DMEM, wdata_DMEM;
-	wire [3:0] byte_enabled_DMEM;
+	wire [1:0] dmsize_DMEM;
 	
 
 	wire [1:0] button_not;
@@ -20,13 +20,13 @@
 	wire is_finished_SDRAM;
 	wire [31:0] read_out_SDRAM;
 	
-	wire clk, nRESET, locked;
+	wire clk, nRESET, pll_RESET, locked;
 	assign pll_RESET = !((switch == 4'b1111) && (button_not == 2'b11));
 	assign nRESET = (!((switch == 4'b1111) && (button_not == 2'b11))) && locked;
 	
 	pll pll_module(.refclk(CLOCK0_50), .rst(!pll_RESET), .locked(locked), .outclk_0(clk), .outclk_1(DRAM_CLK));
 	
-	GISA_CPU GISA_CPU_module (clk, nRESET, uart_receive, reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15, dmrw_DMEM, dmen_DMEM, valE_DMEM, byte_enabled_DMEM, wdata_DMEM, is_finished_SDRAM, read_out_SDRAM);
+	GISA_CPU GISA_CPU_module (clk, nRESET, uart_receive, reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15, dmrw_DMEM, dmen_DMEM, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmsext_DMEM, is_finished_SDRAM, read_out_SDRAM);
 	
 	
 	
@@ -99,7 +99,7 @@
 	output DRAM_RAS_n;		// opcode[2]
 	
 	
-	wire [2:0] ram_op;;
+	wire [2:0] ram_op;
 	
 	wire sdram_en;
 	assign sdram_en = (dmen_DMEM && (valE_DMEM[31:26] == 6'b1111_01)) ? 1'b1 : 1'b0;
@@ -112,7 +112,7 @@
 	assign DRAM_CAS_n = ram_op[1];
 	assign DRAM_RAS_n = ram_op[2];
 	
-   sdram_fsm sdram_module(clk, nRESET, dmrw_DMEM, sdram_en, valE_DMEM, wdata_DMEM, byte_enabled_DMEM, ram_op, DRAM_ADDR, DRAM_BA, DRAM_DQ, DRAM_LDQM, DRAM_UDQM, is_finished_SDRAM, read_out_SDRAM);
+   sdram_wrapper sdram(clk, nRESET, dmrw_DMEM, sdram_en, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmsext_DMEM, ram_op, DRAM_ADDR, DRAM_BA, DRAM_DQ, DRAM_LDQM, DRAM_UDQM, is_finished_SDRAM, read_out_SDRAM);
 
 	
 	

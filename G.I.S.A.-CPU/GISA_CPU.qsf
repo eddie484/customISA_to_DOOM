@@ -290,3 +290,5 @@ set_location_assignment PIN_AE14 -to DRAM_CS_n[1]
 set_location_assignment PIN_AV6 -to DRAM_WE_n
 set_location_assignment PIN_AE6 -to DRAM_CAS_n
 set_location_assignment PIN_V6 -to DRAM_RAS_n
+set_global_assignment -name VERILOG_FILE v/sdram/sdram_wrapper.v
+set_global_assignment -name VERILOG_FILE v/memory/read_cutter.v

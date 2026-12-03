@@ -1,22 +1,25 @@
 `include "defines.v"
 
 
-(* keep_hierarchy *) module pipeline_controller (icode_D, icode_E, rA_D, rB_D, rD_E, mispred_E, cal_finished_E, stall_F, stall_D, stall_E, bubble_D, bubble_E, bubble_M);
+(* keep_hierarchy *) module pipeline_controller (icode_D, icode_E, rA_D, rB_D, rD_E, mispred_E, cal_finished_E, memm_M, dmen_M, is_finished_SDRAM, stall_F, stall_D, stall_E, stall_M, bubble_D, bubble_E, bubble_M, bubble_W);
 
 	input [5:0] icode_D, icode_E;
 	input [3:0] rA_D, rB_D, rD_E;
-	input mispred_E, cal_finished_E;
+	input mispred_E, cal_finished_E, dmen_M, is_finished_SDRAM;
+	input [5:0] memm_M;
 	
-	(* keep *) output stall_F, stall_D, stall_E;
-	(* keep *) output bubble_D, bubble_E, bubble_M;
+	(* keep *) output stall_F, stall_D, stall_E, stall_M;
+	(* keep *) output bubble_D, bubble_E, bubble_M, bubble_W;
 	
 	
-	assign stall_F = ((icode_E == `LDR || icode_E == `LDRB || icode_E == `LDRSB || icode_E == `LDRH || icode_E == `LDRSH) && (rD_E == rA_D || rD_E == rB_D)) || ((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E));
-	assign stall_D = ((icode_E == `LDR || icode_E == `LDRB || icode_E == `LDRSB || icode_E == `LDRH || icode_E == `LDRSH) && (rD_E == rA_D || rD_E == rB_D)) || ((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E));
-	assign stall_E = ((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E));
+	assign stall_F = ((icode_E == `LDR || icode_E == `LDRB || icode_E == `LDRSB || icode_E == `LDRH || icode_E == `LDRSH) && (rD_E == rA_D || rD_E == rB_D)) || (((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E)) || (memm_M == 6'b1111_01 && dmen_M && !is_finished_SDRAM));
+	assign stall_D = ((icode_E == `LDR || icode_E == `LDRB || icode_E == `LDRSB || icode_E == `LDRH || icode_E == `LDRSH) && (rD_E == rA_D || rD_E == rB_D)) || (((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E)) || (memm_M == 6'b1111_01 && dmen_M && !is_finished_SDRAM));
+	assign stall_E = (((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E)) || (memm_M == 6'b1111_01 && dmen_M && !is_finished_SDRAM));
+	assign stall_M = (memm_M == 6'b1111_01 && dmen_M && !is_finished_SDRAM);
 	assign bubble_D = (mispred_E || (icode_D == `JMP)) && (!stall_D);
 	assign bubble_E = (((icode_E == `LDR || icode_E == `LDRB || icode_E == `LDRSB || icode_E == `LDRH || icode_E == `LDRSH) && (rD_E == rA_D || rD_E == rB_D)) || mispred_E) && (!stall_E);
-	assign bubble_M = ((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E));
+	assign bubble_M = ((icode_E == `MUL || icode_E == `MULH || icode_E == `MULHU || icode_E == `MULFX || icode_E == `DIV || icode_E == `DIVU || icode_E == `MOD || icode_E == `MODU) && (!cal_finished_E) && (!stall_M));
+	assign bubble_W = (memm_M == 6'b1111_01 && dmen_M && !is_finished_SDRAM);
 endmodule
 
 
@@ -129,9 +132,9 @@ endmodule
 
 
 
-(* keep_hierarchy *) module pipereg_M (clk, nRESET, bubble_M, icode_E, load_E, dmen_E, dmrw_E, lk_E, valE_E, wdata_E, dmsize_E, dmsext_E, PCplus4_E, rD_E, wben_E, icode_M, load_M, lk_M, valE_M, dmsize_M, dmsext_M, PCplus4_M, rD_M, wben_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM);
+(* keep_hierarchy *) module pipereg_M (clk, nRESET, stall_M, bubble_M, icode_E, load_E, dmen_E, dmrw_E, lk_E, valE_E, wdata_E, dmsize_E, dmsext_E, PCplus4_E, rD_E, wben_E, icode_M, load_M, lk_M, valE_M, dmsize_M, dmsext_M, PCplus4_M, rD_M, wben_M, dmen_M, valE_DMEM, wdata_DMEM, dmsize_DMEM, dmen_DMEM, dmrw_DMEM, dmsext_DMEM);
 
-	input clk, nRESET, bubble_M;
+	input clk, nRESET, stall_M, bubble_M;
 	
 	input [31:0] valE_E, wdata_E, PCplus4_E;
 	input [5:0] icode_E;
@@ -143,7 +146,7 @@ endmodule
 	(* keep *) output reg [5:0] icode_M;
 	(* keep *) output reg [3:0] rD_M;
 	(* keep *) output reg [1:0] dmsize_M;
-	(* keep *) output reg load_M, lk_M, dmsext_M, wben_M;
+	(* keep *) output reg load_M, lk_M, dmsext_M, wben_M, dmen_M;
 	
 	(* keep *) output [31:0] valE_DMEM, wdata_DMEM;
 	(* keep *) output [1:0] dmsize_DMEM;
@@ -161,7 +164,8 @@ endmodule
 			lk_M <= 1'b0;
 			dmsext_M <= 1'b0;
 			wben_M <= 1'b0;
-		end else begin
+			dmen_M <= 1'b0;
+		end else if (!stall_M) begin
 			valE_M <= valE_E;
 			PCplus4_M <= PCplus4_E;
 			icode_M <= icode_E;
@@ -171,6 +175,7 @@ endmodule
 			lk_M <= lk_E;
 			dmsext_M <= dmsext_E;
 			wben_M <= wben_E;
+			dmen_M <= dmen_E;
 		end
 		
 		assign valE_DMEM = valE_E;
@@ -184,9 +189,9 @@ endmodule
 
 
 
-(* keep_hierarchy *) module pipereg_W (clk, nRESET, icode_M, load_M, lk_M, valE_M, valM_M, PCplus4_M, rD_M, wben_M, icode_W, load_W, lk_W, valE_W, valM_W, PCplus4_W, rD_W, wben_W);
+(* keep_hierarchy *) module pipereg_W (clk, nRESET, bubble_W, icode_M, load_M, lk_M, valE_M, valM_M, PCplus4_M, rD_M, wben_M, icode_W, load_W, lk_W, valE_W, valM_W, PCplus4_W, rD_W, wben_W);
 
-	input clk, nRESET;
+	input clk, nRESET, bubble_W;
 	
 	input [31:0] valE_M, valM_M, PCplus4_M;
 	input [5:0] icode_M;
@@ -200,7 +205,7 @@ endmodule
 
 	
 	always @(posedge clk)
-		if (!nRESET) begin
+		if (!nRESET || bubble_W) begin
 			valE_W <= 32'b0;
 			valM_W <= 32'b0;
 			PCplus4_W <= 32'b0;
