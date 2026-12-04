@@ -6,7 +6,8 @@
 	
 	output [5:0] icode_out;
 	(* keep *) output reg [3:0] aluop_out;
-	(* keep *) output imode_out, rmode_out, lkmode_out, setcc_out, signed_out, unary_out, jump_out, branch_out, load_out;
+	(* keep *) output imode_out, rmode_out, lkmode_out, signed_out, unary_out, jump_out, branch_out, load_out;
+	output setcc_out;
 	(* keep *) output reg [1:0] mulsel_out;
 	output [3:0] rD_out, rA_out, rB_out;
 	(* keep *) output reg [31:0] immB_out;

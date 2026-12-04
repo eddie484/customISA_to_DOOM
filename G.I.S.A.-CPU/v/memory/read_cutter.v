@@ -4,7 +4,7 @@
 	input dmsext_in;
 	input [31:0] rdata;
 	
-	output reg [31:0] result_out;
+	(* keep *) output reg [31:0] result_out;
 	
 
 	always @(*) begin

@@ -14,9 +14,16 @@ module ppacc_level (pp, sign, signed_sig, a, b_31, tree_result_PA);
     wire [63:0] tree_level_5 [4:0];
     wire [63:0] tree_level_6 [2:0];
     wire [63:0] tree_level_7 [1:0];
+	 
+	 (* keep *) wire [31:0] unsigned_keeper;
+	 (* keep *) wire [14:0] pp_sign_not;
+	 
+	 assign unsigned_keeper = !(!signed_sig && b_31) ? 32'b0 : a;
+	 assign pp_sign_not = ~{pp[14][33], pp[13][33], pp[12][33], pp[11][33], pp[10][33], pp[9][33], pp[8][33], pp[7][33], pp[6][33], pp[5][33], pp[4][33], pp[3][33], pp[2][33], pp[1][33], pp[0][33]};
+	 
 
-    assign tree_level_1 [0] = !(!signed_sig && b_31) ? {32'b0, pp[0][31:0]} : {a, pp[0][31:0]};
-    assign tree_level_1 [1] = {1'b1, ~pp[14][33], 1'b1, ~pp[13][33], 1'b1, ~pp[12][33], 1'b1, ~pp[11][33], 1'b1, ~pp[10][33], 1'b1, ~pp[9][33], 1'b1, ~pp[8][33], 1'b1, ~pp[7][33], 1'b1, ~pp[6][33], 1'b1, ~pp[5][33], 1'b1, ~pp[4][33], 1'b1, ~pp[3][33], 1'b1, ~pp[2][33], 1'b1, ~pp[1][33], pp[1], 1'b0, sign[0]};
+    assign tree_level_1 [0] = {unsigned_keeper, pp[0][31:0]};
+    assign tree_level_1 [1] = {1'b1, pp_sign_not[14], 1'b1, pp_sign_not[13], 1'b1, pp_sign_not[12], 1'b1, pp_sign_not[11], 1'b1, pp_sign_not[10], 1'b1, pp_sign_not[9], 1'b1, pp_sign_not[8], 1'b1, pp_sign_not[7], 1'b1, pp_sign_not[6], 1'b1, pp_sign_not[5], 1'b1, pp_sign_not[4], 1'b1, pp_sign_not[3], 1'b1, pp_sign_not[2], 1'b1, pp_sign_not[1], pp[1], 1'b0, sign[0]};
     assign tree_level_1 [2] = {pp[15][33:32], pp[14][33:32], pp[13][33:32], pp[12][33:32], pp[11][33:32], pp[10][33:32], pp[9][33:32], pp[8][33:32], pp[7][33:32], pp[6][33:32], pp[5][33:32], pp[4][33:32], pp[3][33:32], pp[2], 1'b0, sign[1], 2'b0};
     assign tree_level_1 [3] = {2'b0, pp[15][31:30], pp[14][31:30], pp[13][31:30], pp[12][31:30], pp[11][31:30], pp[10][31:30], pp[9][31:30], pp[8][31:30], pp[7][31:30], pp[6][31:30], pp[5][31:30], pp[4][31:30], pp[3][31:0], 1'b0, sign[2], 4'b0};
     assign tree_level_1 [4] = {4'b0, pp[15][29:28], pp[14][29:28], pp[13][29:28], pp[12][29:28], pp[11][29:28], pp[10][29:28], pp[9][29:28], pp[8][29:28], pp[7][29:28], pp[6][29:28], pp[5][29:28], pp[4][29:0], 1'b0, sign[3], 6'b0};
@@ -31,7 +38,7 @@ module ppacc_level (pp, sign, signed_sig, a, b_31, tree_result_PA);
     assign tree_level_1 [13] = {22'b0, pp[15][11:10], pp[14][11:10], pp[13][11:0], 1'b0, sign[12], 24'b0};
     assign tree_level_1 [14] = {24'b0, pp[15][9:8], pp[14][9:0], 1'b0, sign[13], 26'b0};
     assign tree_level_1 [15] = {26'b0, pp[15][7:0], 1'b0, sign[14], 28'b0};
-    assign tree_level_1 [16] = {27'b0, ~pp[0][33], pp[0][33], pp[0][33], pp[0][33:32], 1'b0, sign[15], 30'b0};
+    assign tree_level_1 [16] = {27'b0, pp_sign_not[0], pp[0][33], pp[0][33], pp[0][33:32], 1'b0, sign[15], 30'b0};
 
     csa_level_1 csa1 (tree_level_1, tree_level_2);
     csa_level_2 csa2 (tree_level_2, tree_level_3);

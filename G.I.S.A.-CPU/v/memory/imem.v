@@ -4,7 +4,7 @@
 	
 	input [31:0] pc_in;
 	
-	(* keep *) output [31:0] instr_out;
+	output [31:0] instr_out;
 	
 	//reg [7:0] imem [0:1023];
 	wire [31:0] imem_read;
