@@ -3,8 +3,8 @@
 	input [31:0]a, b;	// 입력으로 받은 두 32비트 피연산값 a, b
 	input s;	// 덧셈, 뺄셈을 결정하는 입력. cin으로 쓰인다. 0일 경우 덧셈, 1일 경우 뺄셈.
 	
-	(* keep *) output cout;	// 최상위 비트에서 발생하는 carry out.
-	(* keep *) output [31:0]sum;	// 출력으로 나오는 32비트 덧셈 결과값
+	output cout;	// 최상위 비트에서 발생하는 carry out.
+	output [31:0]sum;	// 출력으로 나오는 32비트 덧셈 결과값
 	
 	wire [31:0] p_0, g_0;   // input cell의 연산 결과. 두 피연산값을 이용해 만든 p, g이다.
 	wire [31:0] p_1, g_1;   // 1단계 black cell의 연산 결과. [i:i-1] 범위 연결.

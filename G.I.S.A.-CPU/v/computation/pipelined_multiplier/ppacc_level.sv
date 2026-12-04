@@ -7,13 +7,13 @@ module ppacc_level (pp, sign, signed_sig, a, b_31, tree_result_PA);
 	
 	output [63:0] tree_result_PA [1:0];
 	
-	 (* keep *) wire [63:0] tree_level_1 [16:0];
-    (* keep *) wire [63:0] tree_level_2 [11:0];
-    (* keep *) wire [63:0] tree_level_3 [7:0];
-    (* keep *) wire [63:0] tree_level_4 [5:0];
-    (* keep *) wire [63:0] tree_level_5 [4:0];
-    (* keep *) wire [63:0] tree_level_6 [2:0];
-    (* keep *) wire [63:0] tree_level_7 [1:0];
+	 wire [63:0] tree_level_1 [16:0];
+    wire [63:0] tree_level_2 [11:0];
+    wire [63:0] tree_level_3 [7:0];
+    wire [63:0] tree_level_4 [5:0];
+    wire [63:0] tree_level_5 [4:0];
+    wire [63:0] tree_level_6 [2:0];
+    wire [63:0] tree_level_7 [1:0];
 
     assign tree_level_1 [0] = !(!signed_sig && b_31) ? {32'b0, pp[0][31:0]} : {a, pp[0][31:0]};
     assign tree_level_1 [1] = {1'b1, ~pp[14][33], 1'b1, ~pp[13][33], 1'b1, ~pp[12][33], 1'b1, ~pp[11][33], 1'b1, ~pp[10][33], 1'b1, ~pp[9][33], 1'b1, ~pp[8][33], 1'b1, ~pp[7][33], 1'b1, ~pp[6][33], 1'b1, ~pp[5][33], 1'b1, ~pp[4][33], 1'b1, ~pp[3][33], 1'b1, ~pp[2][33], 1'b1, ~pp[1][33], pp[1], 1'b0, sign[0]};
@@ -49,7 +49,7 @@ endmodule
 module csa_level_1 (tree_1, tree_2);
 
     input [63:0] tree_1 [16:0];
-    (* keep *) output [63:0] tree_2 [11:0];
+    output [63:0] tree_2 [11:0];
 
     assign tree_2[0][61:60] = tree_1[0][61:60];
     assign tree_2[0][55:54] = tree_1[0][55:54];
@@ -337,7 +337,7 @@ endmodule
 module csa_level_2 (tree_2, tree_3);
 
     input [63:0] tree_2 [11:0];
-    (* keep *) output [63:0] tree_3 [7:0];
+    output [63:0] tree_3 [7:0];
 
     assign tree_3[0][60:56] = tree_2[0][60:56];
     assign tree_3[0][49] = tree_2[0][49];
@@ -553,7 +553,7 @@ endmodule
 module csa_level_3 (tree_3, tree_4);
 
     input [63:0] tree_3 [7:0];
-    (* keep *) output [63:0] tree_4 [5:0];
+    output [63:0] tree_4 [5:0];
 
     assign tree_4[0][56:50] = tree_3[0][56:50];
     assign tree_4[0][42:39] = tree_3[0][42:39];
@@ -711,7 +711,7 @@ endmodule
 module csa_level_4 (tree_4, tree_5);
 
     input [63:0] tree_4 [5:0];
-    (* keep *) output [63:0] tree_5 [4:0];
+    output [63:0] tree_5 [4:0];
 
     assign tree_5[0][50:43] = tree_4[0][50:43];
     assign tree_5[0][26] = tree_4[0][26];
@@ -821,7 +821,7 @@ endmodule
 module csa_level_5 (tree_5, tree_6);
 
     input [63:0] tree_5 [4:0];
-    (* keep *) output [63:0] tree_6 [2:0];
+    output [63:0] tree_6 [2:0];
 
     assign tree_6[0][43:28] = tree_5[0][43:28];
     assign tree_6[0][26] = tree_5[0][26];
@@ -889,7 +889,7 @@ endmodule
 module csa_level_6 (tree_6, tree_7);
 
     input [63:0] tree_6 [2:0];
-    (* keep *) output [63:0] tree_7 [1:0];
+    output [63:0] tree_7 [1:0];
 
     assign tree_7[0][25:0] = tree_6[0][25:0];
     assign tree_7[1][25:18] = tree_6[1][25:18];
@@ -945,28 +945,4 @@ module csa_level_6 (tree_6, tree_7);
     half_adder adder_36 (tree_6[0][62], tree_6[1][62], tree_7[1][63], tree_7[0][62]);
     half_adder adder_37 (tree_6[0][63], tree_6[1][63], , tree_7[0][63]);
 
-endmodule
-
-
-
-
-module full_adder (a, b, cin, cout, sum);
-	
-	input a, b, cin;
-	(* keep *) output cout, sum;
-	
-	assign cout = (a & b) | (cin & (a ^ b));
-	assign sum = a ^ b ^ cin;
-	
-endmodule
-
-
-module half_adder (a, b, cout, sum);
-	
-	input a, b;
-	(* keep *) output cout, sum;
-	
-	assign cout = a & b;
-	assign sum = a ^ b;
-	
 endmodule

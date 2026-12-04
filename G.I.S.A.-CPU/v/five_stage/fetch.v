@@ -16,7 +16,8 @@
 	
 	input [31:0] pc_in, pc_IMEM;
 	
-	(* keep *) output [31:0] predPC_out, PCplus4_out, instr_out;
+	output [31:0] instr_out;
+	(* keep *) output [31:0] predPC_out, PCplus4_out;
 	
 	wire [31:0] instr, PCplus4, predPC;
 	

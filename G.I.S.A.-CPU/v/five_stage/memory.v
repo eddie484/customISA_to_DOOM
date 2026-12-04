@@ -20,7 +20,7 @@
 	input [1:0] dmsize_DMEM;
 	input dmen_DMEM, dmrw_DMEM, dmsext_DMEM;
 	
-	(* keep *) output [31:0] valM_out;
+	output [31:0] valM_out;
 	
 	
 	wire dmen_using;

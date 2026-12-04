@@ -5,7 +5,8 @@
 	input [31:0] pc_in, immB_in;
 	input [5:0] icode_in;
 	
-	(* keep *) output [31:0] PCplus4_out, predPC_out;
+	output [31:0] PCplus4_out;
+	(* keep *) output [31:0] predPC_out;
 	
 	wire [31:0] PCplus4, PCplusImmB;
 	

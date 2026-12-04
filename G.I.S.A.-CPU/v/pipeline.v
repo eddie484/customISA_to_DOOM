@@ -148,9 +148,9 @@ endmodule
 	(* keep *) output reg [1:0] dmsize_M;
 	(* keep *) output reg load_M, lk_M, dmsext_M, wben_M, dmen_M;
 	
-	(* keep *) output [31:0] valE_DMEM, wdata_DMEM;
-	(* keep *) output [1:0] dmsize_DMEM;
-	(* keep *) output dmen_DMEM, dmrw_DMEM, dmsext_DMEM;
+	output [31:0] valE_DMEM, wdata_DMEM;
+	output [1:0] dmsize_DMEM;
+	output dmen_DMEM, dmrw_DMEM, dmsext_DMEM;
 
 	
 	always @(posedge clk)

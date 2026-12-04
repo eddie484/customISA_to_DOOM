@@ -4,7 +4,7 @@
     input [1:0] sftmode;
     input signed_sig;
 
-    (* keep *) output [31:0] result;
+    output [31:0] result;
     (* keep *) output pushed;
 
     (* keep *) wire shirot, lftrgt;

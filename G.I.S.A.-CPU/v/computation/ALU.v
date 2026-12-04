@@ -9,23 +9,24 @@
     input [1:0] mulsel;
 
     (* keep *) output reg [31:0] valE;
-    (* keep *) output [3:0] alucc;
+    output [3:0] alucc;
 	 (* keep *) output cal_finished_out;
 
-    (* keep *) wire isSub, isMul, isDiv, isMod, divider_on;
-    (* keep *) wire mul_finished, div_finished;
+	 wire isSub;
+    (* keep *) wire isMul, isDiv, isMod, divider_on;
+    wire mul_finished, div_finished;
     (* keep *) wire [1:0] sftmode;
 
-    (* keep *) wire [31:0] adder_result;
-    (* keep *) wire adder_cout;
+    wire [31:0] adder_result;
+    wire adder_cout;
 
-    (* keep *) wire [63:0] multiplier_result;
+    wire [63:0] multiplier_result;
     (* keep *) reg [31:0] multiplier_selected;
 
-    (* keep *) wire [31:0] divider_result, moduler_result;
+    wire [31:0] divider_result, moduler_result;
 
-    (* keep *) wire [31:0] shifter_result;
-    (* keep *) wire shifter_pushed;
+    wire [31:0] shifter_result;
+    wire shifter_pushed;
 
     (* keep *) wire [31:0] and_result, or_result, xor_result, not_result;
 

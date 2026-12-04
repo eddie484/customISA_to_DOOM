@@ -4,13 +4,13 @@
 
 	input [31:0] instr_in;
 	
-	(* keep *) output [5:0] icode_out;
+	output [5:0] icode_out;
 	(* keep *) output reg [3:0] aluop_out;
 	(* keep *) output imode_out, rmode_out, lkmode_out, setcc_out, signed_out, unary_out, jump_out, branch_out, load_out;
 	(* keep *) output reg [1:0] mulsel_out;
-	(* keep *) output [3:0] rD_out, rA_out, rB_out;
+	output [3:0] rD_out, rA_out, rB_out;
 	(* keep *) output reg [31:0] immB_out;
-	(* keep *) output [3:0] cond_out;
+	output [3:0] cond_out;
 	(* keep *) output dmen_out, dmrw_out;
 	(* keep *) output reg [1:0] dmsize_out;
 	(* keep *) output dmsext_out;

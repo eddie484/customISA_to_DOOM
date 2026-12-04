@@ -9,11 +9,11 @@ module ppgen_level (a, b, signed_sig, pp, sign);
 	input [31:0] a, b;
    input signed_sig;   // 1: signed mul, 0: unsigned mul.
 	
-	(* keep *) output [33:0] pp [15:0];
-   (* keep *) output [15:0] sign;
+	output [33:0] pp [15:0];
+   output [15:0] sign;
 
 	wire [32:0] ext_a;
-   (* keep *) wire [2:0] booth_b [15:0];
+   wire [2:0] booth_b [15:0];
 	
 	
 	
@@ -40,7 +40,7 @@ module booth_radix_4 (x_high, x_low, x_prev, y);
     input x_high, x_low, x_prev;
     (* keep *) output reg [2:0] y;
 
-    (* keep *) wire [2:0] x_in;
+    wire [2:0] x_in;
     assign x_in = {x_high, x_low, x_prev};
 
     always @(*) begin

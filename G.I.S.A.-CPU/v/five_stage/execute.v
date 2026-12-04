@@ -14,7 +14,8 @@
 	input [1:0] mulsel_in;
 	input sign_in, lk_in, setcc_in, branch_in;
 	
-	(* keep *) output [31:0] valE_out, fwd_out;
+	output [31:0] valE_out;
+	(* keep *) output [31:0] fwd_out;
 	(* keep *) output reg mispred_out;
 	output cal_finished_out;
 	

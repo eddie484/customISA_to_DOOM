@@ -20,10 +20,10 @@
 	input wben_E, wben_M;
 
 	(* keep *) output [31:0] valA_out, valB_out, wdata_out;
-	(* keep *) output [5:0] icode_out;
-	(* keep *) output [3:0] aluop_out, cond_out, rD_out, rA_out, rB_out;
-	(* keep *) output [1:0] mulsel_out, dmsize_out;
-	(* keep *) output load_out, dmen_out, dmrw_out, sign_out, lk_out, dmsext_out, setcc_out, branch_out, wben_out, jump_out;
+	output [5:0] icode_out;
+	output [3:0] aluop_out, cond_out, rD_out, rA_out, rB_out;
+	output [1:0] mulsel_out, dmsize_out;
+	output load_out, dmen_out, dmrw_out, sign_out, lk_out, dmsext_out, setcc_out, branch_out, wben_out, jump_out;
 	
 	// 디버깅 용 reg_file 출력
 	output [31:0] reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15;

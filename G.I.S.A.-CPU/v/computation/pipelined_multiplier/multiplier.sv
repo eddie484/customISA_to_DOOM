@@ -4,8 +4,8 @@ module multiplier (clk, nRESET, a_in, b_in, signed_sig_in, mul_start_in, sumout_
 	input [31:0] a_in, b_in;
    input signed_sig_in, mul_start_in;   // 1: signed mul, 0: unsigned mul.
 	
-	(* keep *) output [63:0] sumout_out;
-	(* keep *) output mul_finished_out;
+	output [63:0] sumout_out;
+	output mul_finished_out;
 	
 	wire [33:0] pp_PG [15:0];
    wire [15:0] sign_PG;

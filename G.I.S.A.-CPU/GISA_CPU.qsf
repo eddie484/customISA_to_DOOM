@@ -292,3 +292,4 @@ set_location_assignment PIN_AE6 -to DRAM_CAS_n
 set_location_assignment PIN_V6 -to DRAM_RAS_n
 set_global_assignment -name VERILOG_FILE v/sdram/sdram_wrapper.v
 set_global_assignment -name VERILOG_FILE v/memory/read_cutter.v
+set_global_assignment -name VERILOG_FILE v/computation/full_adder_half_adder.v

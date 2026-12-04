@@ -3,8 +3,8 @@ module rca_8b (a, b, c0, cout, sum);
 	input [7:0]a, b;
 	input c0;
 	
-	(* keep *) output cout;
-	(* keep *) output [7:0]sum;
+	output cout;
+	output [7:0]sum;
 	
 	wire [8:1] carry;
 	
@@ -21,26 +21,3 @@ module rca_8b (a, b, c0, cout, sum);
 	
 	
 endmodule
-
-
-module full_adder (a, b, cin, cout, sum);
-	
-	input a, b, cin;
-	output cout, sum;
-	
-	assign cout = (a & b) | (cin & (a ^ b));
-	assign sum = a ^ b ^ cin;
-	
-endmodule
-
-
-module half_adder (a, b, carry, sum);
-	
-	input a, b;
-	output carry, sum;
-	
-	assign carry = a & b;
-	assign sum = a ^ b;
-	
-endmodule
-
