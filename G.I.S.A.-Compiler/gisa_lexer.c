@@ -88,7 +88,8 @@ static const int lexing_state_table[128] = {
     ['['] = 26,
     [']'] = 27,
     ['\''] = 28,
-    ['\"'] = 29
+    ['\"'] = 29,
+    ['.'] = 30
 };
 
 static const Char_macro_mix lexing_result_table[128] = {
@@ -124,6 +125,9 @@ static const Char_macro_mix lexing_result_table[128] = {
     
     [27].macro_number = CLOSE_BRACK,
     [27].char_icon = ']',
+    
+    [30].macro_number = OP_DOT,
+    [30].char_icon = '.',
 };
 
 
@@ -399,6 +403,10 @@ Lexer_result lexer(char *prep_name, char *lex_name)
                     lexeme[lexeme_count].token_number = KW_SIZEOF;
                     lexeme[lexeme_count].token_value = 0;
                     //printf("DEFAULT");
+                } else if (!strcmp(get_str, "struct")) {
+                    lexeme[lexeme_count].token_number = KW_STRUCT;
+                    lexeme[lexeme_count].token_value = 0;
+                    //printf("DEFAULT");
                 } else {
                     lexeme[lexeme_count].token_number = IDENT;
                     lexeme[lexeme_count].token_value = lexval_manager (get_str);
@@ -472,7 +480,19 @@ Lexer_result lexer(char *prep_name, char *lex_name)
                     lexeme[lexeme_count].token_number = OP_SUBEQ;
                     lexeme[lexeme_count].token_value = 0;
 
-                    printf("<%d, %d>, --\n", lexeme[lexeme_count].token_number, lexeme[lexeme_count].token_value);
+                    printf("<%d, %d>, -=\n", lexeme[lexeme_count].token_number, lexeme[lexeme_count].token_value);
+                    fprintf(lexfp, "<%d, %d>\n", lexeme[lexeme_count].token_number, lexeme[lexeme_count].token_value);
+                    lexeme_count++;
+                    cur_index++;    // 두 글자 토큰이므로 cur_index = 2이다.
+                    cur_state = 0;
+                    memmove(buf, buf + cur_index, 1024 - cur_index);
+                    cur_index = 0;
+                    
+                } else if (buf[cur_index] == '>') {    // ->인 경우
+                    lexeme[lexeme_count].token_number = OP_ARROW;
+                    lexeme[lexeme_count].token_value = 0;
+
+                    printf("<%d, %d>, ->\n", lexeme[lexeme_count].token_number, lexeme[lexeme_count].token_value);
                     fprintf(lexfp, "<%d, %d>\n", lexeme[lexeme_count].token_number, lexeme[lexeme_count].token_value);
                     lexeme_count++;
                     cur_index++;    // 두 글자 토큰이므로 cur_index = 2이다.
@@ -992,7 +1012,7 @@ Lexer_result lexer(char *prep_name, char *lex_name)
 
 
             // 한 글자 짜리 토큰들 처리
-            } else if ((cur_state >= 5 && cur_state <= 10) || (cur_state >= 12 && cur_state <= 15) || (cur_state == 18) || (cur_state == 23) || (cur_state == 24) || (cur_state == 25) || (cur_state == 26) || (cur_state == 27)) {
+            } else if ((cur_state >= 5 && cur_state <= 10) || (cur_state >= 12 && cur_state <= 15) || (cur_state == 18) || (cur_state == 23) || (cur_state == 24) || (cur_state == 25) || (cur_state == 26) || (cur_state == 27) || (cur_state == 30)) {
                 lexeme[lexeme_count].token_number = lexing_result_table[cur_state].macro_number;
                 lexeme[lexeme_count].token_value = 0;
 

@@ -112,6 +112,9 @@
 #define KW_NOSIGN       84
 #define KW_SIZEOF       85
 #define KW_NOPARAM      86
+#define KW_STRUCT       87
+#define OP_DOT          88
+#define OP_ARROW        89
 
 
 #define NT_PROGRAM      100
@@ -160,12 +163,19 @@
 #define NT_RETURN_EXP   144
 #define NT_CAST_UNARY_EXP   146
 #define NT_SIZEOF_EXP   147
+#define NT_STRUCT_DECLR 148
+#define NT_STRUCT_CONTENT   149
 
 #define NT_FUNCTION     145
 
 
 #define SEM_SYMBOL      150
 #define SEM_TYPE        151
+
+#define NT_MEMBER_DECLR 160
+#define NT_MEMBER_LIST  161
+#define NT_DOT          162
+#define NT_ARROW        163
 
 
 #define TAG_PROGRAM     300
