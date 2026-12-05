@@ -290,9 +290,3 @@ void node_brother_changer(Node * node_A, Node * node_B) {
     
     return;
 }
-
-Node * calc_eq_destination_finder(Node * node) {
-    if (node->token.token_number == TAG_NOP) return node;
-    else if (node->son->brother->son->token.token_number == TAG_LOAD) return node->son;
-    else return calc_eq_destination_finder(node->son);
-}

@@ -677,49 +677,6 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
 
 
             return n;
-        } else if (ast->son->brother->token.token_number == OP_CALCEQ) {
-            //Node * n1 = tag_nt_instr_interpreting(find_uncast_exp(find_uncast_exp(ast->son->brother->brother)->son->brother->brother), temp_in_rA, temp_in_rB);
-            Node * n2 = tag_nt_instr_interpret_load(ast->son->brother->brother, temp_in_rA, temp_in_rB);
-            Node * result_destination = calc_eq_destination_finder(n2);
-            printf("enter OP_CALCEQ\n");        // n1: 목적지 주소, n2: 연산결과
-
-            Node * n3;
-
-            if (result_destination->token.token_number == TAG_LINE_SET) {
-                n3 = line_maker(TAG_STORE, TAG_TEMP, result_destination->token.token_value, TAG_TEMP, 0, TAG_TEMP, n2->token.token_value);
-                n3->token.token_value = n2->token.token_value;
-            } else {
-                n3 = line_maker(TAG_MOV, TAG_TEMP, result_destination->token.token_value, TAG_TEMP, 0, TAG_TEMP, n2->token.token_value);
-                n3->token.token_value = n3->son->brother->token.token_value;
-            }
-            
-            n2->brother = n3;
-
-            Node * n = node_maker(n2, NULL, TAG_LINE_SET, n3->token.token_value);
-
-            return n;
-           //Node * destination_exp = 
-            
-            /*Node * n3;
-
-            if (n1->token.token_number == TAG_DEREFER) {
-                n3 = line_maker(TAG_STORE, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n2->token.token_value);
-                n3->token.token_value = n2->token.token_value;
-                Node * n1_cover = n1;
-                n1 = n1->son;
-                free(n1_cover);
-
-            } else {
-                n3 = line_maker(TAG_MOV, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n2->token.token_value);
-                n3->token.token_value = n3->son->brother->token.token_value;
-            }
-            
-            n1->brother = n2;
-            n2->brother = n3;
-
-            Node * n = node_maker(n1, NULL, TAG_LINE_SET, n3->token.token_value);
-
-            return n; return n1;*/
         } else if (ast->son->brother->token.token_number == NUM_INT || ast->son->brother->token.token_number == NUM_LONG || ast->son->brother->token.token_number == NUM_UINT || ast->son->brother->token.token_number == NUM_ULONG) {
             Node * n1 = tag_nt_instr_interpreting(ast->son, temp_in_rA, temp_in_rB);
 

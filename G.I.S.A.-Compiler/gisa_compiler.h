@@ -112,7 +112,6 @@
 #define KW_NOSIGN       84
 #define KW_SIZEOF       85
 #define KW_NOPARAM      86
-#define OP_CALCEQ       87
 
 
 #define NT_PROGRAM      100
@@ -386,8 +385,7 @@ extern int char_to_ascii (char * val);
 extern void node_token_changer(Node * node_A, Node * node_B);
 extern void node_son_changer(Node * node_A, Node * node_B);
 extern void node_brother_changer(Node * node_A, Node * node_B);
-extern Node * find_uncast_exp(Node * node);
-extern Node * calc_eq_destination_finder(Node * node);
+
 
 
 #endif
