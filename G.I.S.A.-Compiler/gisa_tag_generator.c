@@ -48,10 +48,7 @@ int temp_count;     // 0은 처음 입력값이므로 1부터 변수 배정. sym
 int label_count;    // goto label의 개수 이후 번호부터 임시라벨 생성.
 
 
-int temp_table_limit;
-int temp_table_count;
-Symbol_info ** temp_table;
-
+Symbol_table * temp_table;
 
 
 Node * tag_terminal(Node * ast);
@@ -100,11 +97,11 @@ int temp_registration(Node * type_tree){
     symbol->init_value = 0;
     symbol->init_val_list = NULL;
 
-    temp_table[temp_table_count++] = symbol;
+    temp_table->symbols[temp_table->count++] = symbol;
 
-    if (temp_table_count == temp_table_limit) {
-        temp_table_limit = temp_table_limit * 2;
-        temp_table = realloc(temp_table, sizeof(Symbol_info*) * temp_table_limit);
+    if (temp_table->count == temp_table->limit) {
+        temp_table->limit *= 2;
+        temp_table->symbols = realloc(temp_table->symbols, sizeof(Symbol_info*) * temp_table->limit);
     }
 
     printf("바이트 폭이 %d인 ID %d 임시변수를 저장했습니다.\n", symbol->size, symbol->id);
@@ -1540,25 +1537,26 @@ Node * line_for(Node * ast, int temp_in_rA, int temp_in_rB)
 
 Node * line_switch(Node * ast, int temp_in_rA, int temp_in_rB) 
 {
+    Switch_table * case_table = case_table_list[ast->token.token_value];
     Node * cond = tag_nt_instr_interpret_load(ast->son, 0, 0);    // condition 수행
     Node * n1_tail = node_maker(NULL, NULL, TAG_NOP, 0);
     Node * n1 = node_maker(cond, NULL, TAG_LINE_SET, 0);
     cond->brother = n1_tail;
-    for (int i = 0; i < case_table_stack_saving_for_list[ast->token.token_value]; i++) {    // condition의 결과와 case들을 비교하는 반복문
+    for (int i = 0; i < case_table->count; i++) {    // condition의 결과와 case들을 비교하는 반복문
         printf("DEBUG SWITCH CASE LOOP: I = %d, ast->token.token_value = %d\n\n\n", i, ast->token.token_value);
 
-        if (case_table_list[ast->token.token_value][i]->is_default == 0) {
-            Node * cmp = line_maker(TAG_CMP, TAG_TEMP, 0, TAG_TEMP, cond->token.token_value, NUM_IMM, case_table_list[ast->token.token_value][i]->name);
-            Node * branch = line_maker(TAG_BRANCH, TAG_TEMP, 0, TAG_COND, COND_EQ, TAG_LABEL, case_table_list[ast->token.token_value][i]->id);
+        if (case_table->cases[i]->is_default == 0) {
+            Node * cmp = line_maker(TAG_CMP, TAG_TEMP, 0, TAG_TEMP, cond->token.token_value, NUM_IMM, case_table->cases[i]->name);
+            Node * branch = line_maker(TAG_BRANCH, TAG_TEMP, 0, TAG_COND, COND_EQ, TAG_LABEL, case_table->cases[i]->id);
 
             n1_tail->brother = cmp;
             cmp->brother = branch;
             n1_tail = branch;
         }
     }
-    for (int i = 0; i < case_table_stack_saving_for_list[ast->token.token_value]; i++) {
-        if (case_table_list[ast->token.token_value][i]->is_default == 1) {
-            Node * branch = line_maker(TAG_BRANCH, TAG_TEMP, 0, TAG_COND, COND_AL, TAG_LABEL, case_table_list[ast->token.token_value][i]->id);
+    for (int i = 0; i < case_table->count; i++) {
+        if (case_table->cases[i]->is_default == 1) {
+            Node * branch = line_maker(TAG_BRANCH, TAG_TEMP, 0, TAG_COND, COND_AL, TAG_LABEL, case_table->cases[i]->id);
             n1_tail->brother = branch;
             n1_tail = branch;
         }
@@ -1663,9 +1661,10 @@ Node * tag_generator(Node * parse_input, char * tagtree_name)
     Node * tag_static_var;
     Node * tag_global_sym;
 
-    temp_table_limit = 4;
-    temp_table_count = 0;
-    temp_table = malloc(sizeof(Symbol_info*) * temp_table_limit);
+    temp_table = malloc(sizeof(Symbol_table));
+    temp_table->limit = 4;
+    temp_table->count = 0;
+    temp_table->symbols = malloc(sizeof(Symbol_info*) * 4);
 
 
     FILE *taggenfp = fopen(tagtree_name, "w");         // 처리 결과 ast를 저장할 파일 오픈

@@ -1,5 +1,6 @@
 #include "gisa_compiler.h"
 
+#define SYMBOL_TABLE_STACK_TOP  (symbol_table_stack[symbol_table_stack_count - 1])
 
 
 int case_calculator (Node * node);
@@ -18,8 +19,6 @@ void array_size_validate(Node * node);
 
 
 
-
-
 /* *********************************************
 ************************************************
 ************************************************
@@ -32,23 +31,18 @@ void array_size_validate(Node * node);
 
 int symbol_id_count = 1;
 
-int symbol_table_list_limit;
-int symbol_table_list_count;
+
+Symbol_table ** symbol_table_stack; // 사용중인 심볼테이블
 int symbol_table_stack_limit;
 int symbol_table_stack_count;
 
-int * symbol_table_limit;
-int * symbol_table_count;
-
-Symbol_info *** symbol_table_list;
-Symbol_info *** symbol_table_stack;
-
-int * symbol_table_list_inside_count;
+Symbol_table ** symbol_table_list;  // pop된 심볼테이블
+int symbol_table_list_limit;
+int symbol_table_list_count;
 
 
-int func_table_limit;
-int func_table_count;
-Symbol_info ** func_table;
+
+Symbol_table * func_table;
 
 int func_depth = 0;
 
@@ -102,18 +96,16 @@ int type_tree_size(Node * node) {
 
 void push() {
     printf("Pushing Start. Current Table stack count: %d\n", symbol_table_stack_count);
-    symbol_table_limit[symbol_table_stack_count] = 8;
-    symbol_table_count[symbol_table_stack_count] = 0;
-    Symbol_info ** symbol_table = malloc(sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count]);
-    symbol_table_stack[symbol_table_stack_count++] = symbol_table;
+    Symbol_table * table = malloc(sizeof(Symbol_table));
+    table->limit = 8;
+    table->count = 0;
+    table->symbols = malloc(sizeof(Symbol_info *) * 8);
+
+    symbol_table_stack[symbol_table_stack_count++] = table;
     
     if (symbol_table_stack_count == symbol_table_stack_limit) {
         symbol_table_stack_limit = symbol_table_stack_limit * 2;
-        symbol_table_stack = realloc(symbol_table_stack, sizeof(Symbol_info**) * symbol_table_stack_limit);
-        memset((char*)symbol_table_stack + (symbol_table_stack_limit / 2) * sizeof(Symbol_info**), 0, (symbol_table_stack_limit / 2) * sizeof(Symbol_info**));
-        
-        symbol_table_limit = realloc(symbol_table_limit, sizeof(int) * symbol_table_stack_limit);
-        symbol_table_count = realloc(symbol_table_count, sizeof(int) * symbol_table_stack_limit);
+        symbol_table_stack = realloc(symbol_table_stack, sizeof(Symbol_table*) * symbol_table_stack_limit);
     }
 
     printf("Pushing Finish. Current Table stack count: %d\n", symbol_table_stack_count);
@@ -121,25 +113,30 @@ void push() {
 
 void pop() {
     printf("Popping\n");
-    symbol_table_list[symbol_table_list_count] = symbol_table_stack[--symbol_table_stack_count];
-    symbol_table_list_inside_count[symbol_table_list_count] = symbol_table_count[symbol_table_stack_count];
+    symbol_table_list[symbol_table_list_count++] = symbol_table_stack[--symbol_table_stack_count];
     symbol_table_stack[symbol_table_stack_count] = NULL;
 
-    symbol_table_list_count++;
     
     if (symbol_table_list_count == symbol_table_list_limit) {
-        symbol_table_list_limit = symbol_table_list_limit * 2;
-        symbol_table_list = realloc(symbol_table_list, sizeof(Symbol_info**) * symbol_table_list_limit);
-        symbol_table_list_inside_count = realloc(symbol_table_list_inside_count, sizeof(int) * symbol_table_list_limit);
+        symbol_table_list_limit *= 2;
+        symbol_table_list = realloc(symbol_table_list, sizeof(Symbol_table*) * symbol_table_list_limit);
     }
     
     if ((symbol_table_stack_count <= symbol_table_stack_limit / 4) && (symbol_table_stack_count > 0)) {
-        symbol_table_stack_limit = symbol_table_stack_limit / 2;
-        symbol_table_stack = realloc(symbol_table_stack, sizeof(Symbol_info**) * symbol_table_stack_limit);
-        
-        symbol_table_limit = realloc(symbol_table_limit, sizeof(int) * symbol_table_stack_limit);
-        symbol_table_count = realloc(symbol_table_count, sizeof(int) * symbol_table_stack_limit);
+        symbol_table_stack_limit /= 2;
+        symbol_table_stack = realloc(symbol_table_stack, sizeof(Symbol_table*) * symbol_table_stack_limit);
     }
+}
+
+int symbol_add(Symbol_info * symbol, Symbol_table * table) {
+    table->symbols[table->count++] = symbol;
+    
+    if (table->count == table->limit) {
+        table->limit *= 2;
+        table->symbols = realloc(table->symbols, sizeof(Symbol_info*) * table->limit);
+    }
+
+    return table->symbols[table->count - 1]->id;
 }
 
 
@@ -159,21 +156,25 @@ int symbol_maker(Node * declr_node) {
         // ***** linkage 변수 처리부분 시작!!! *****
         if (declr_node->token.token_number == NT_VAR_DECLR && (func_depth == 0 || declr_node->son->son->brother->token.token_value == 1)) { // linkage가 있는 변수의 경우. (함수 깊이가 0 || EXTERN 키워드가 있음)
             // 현재 스코프에 같은 이름의 변수가 있고 extern이 아닐 경우. 있다면 오류.
-            for (int j = 0; j <= symbol_table_count[symbol_table_stack_count - 1] - 1; j++) {        // 테이블 내부 순회
+            Symbol_table * top_table = SYMBOL_TABLE_STACK_TOP;
+
+            for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
+                Symbol_info * symbol = top_table->symbols[j];
                 printf("DEBUG. j: %d\n", j);
-                if (symbol_table_stack[symbol_table_stack_count - 1][j] == NULL) {
+                if (symbol == NULL) {
                     printf("DEBUG. Table[%d] is NULL. Break.\n", j);
                     break;
-                } else if ((ident_node->token.token_value == symbol_table_stack[symbol_table_stack_count - 1][j]->name) && (symbol_table_stack[symbol_table_stack_count - 1][j]->is_linkage == 0)) {
+                } else if ((ident_node->token.token_value == symbol->name) && (symbol->is_linkage == 0)) {
                     printf("오류: 이미 linkage가 없도록 선언된 Symbol Name <%d, %d>입니다. 종료합니다.\n", ident_node->token.token_number, ident_node->token.token_value);
                     exit(1);
                 }
             }
 
-            for (int j = 0; j <= func_table_count - 1; j++) {        // 함수 테이블 순회 <- linkage table로 이름 바꿀것
+            for (int j = 0; j <= func_table->count - 1; j++) {        // 함수 테이블 순회 <- linkage table로 이름 바꿀것
+                Symbol_info * func_symbol = func_table->symbols[j];
                 printf("DEBUG. j: %d\n", j);
-                if (ident_node->token.token_value == func_table[j]->name) {
-                    if (func_table[j]->is_func == 1) {
+                if (ident_node->token.token_value == func_symbol->name) {
+                    if (func_symbol->is_func == 1) {
                         printf("오류: 이전에 함수로 선언된 Name입니다: Symbol Name <%d, %d>.\n", ident_node->token.token_number, ident_node->token.token_value);
                         exit(1);
                     }
@@ -181,10 +182,10 @@ int symbol_maker(Node * declr_node) {
                     printf("이전에 선언된 적이 있는 linkage 변수입니다: Symbol Name <%d, %d>. 새로운 심볼을 생성하지 않고, 해당 변수의 심볼을 이용합니다.\n", ident_node->token.token_number, ident_node->token.token_value);
 
                     Node * input_node_typetree = get_type_tree_from_var_declr(declr_node, ident_node);
-                    if (compare_tree(input_node_typetree, func_table[j]->type_tree) == 0) {
+                    if (compare_tree(input_node_typetree, func_symbol->type_tree) == 0) {
                         printf("오류: 이전에 선언된 linkage 변수의 타입과 다른 타입으로 선언되었습니다.\n");
                         printf("이전에 선언된 linkage 변수의 타입 트리:\n");
-                        bin_tree_printer(func_table[j]->type_tree);
+                        bin_tree_printer(func_symbol->type_tree);
                         printf("새로 선언된 linkage 변수의 타입 트리:\n");
                         bin_tree_printer(input_node_typetree);
                         tree_malloc_cleaner(input_node_typetree);
@@ -196,29 +197,29 @@ int symbol_maker(Node * declr_node) {
 
 
                     
-                    if ((declr_node->son->son->token.token_value == 1) && (func_table[j]->is_global == 1)) {
+                    if ((declr_node->son->son->token.token_value == 1) && (func_symbol->is_global == 1)) {
                         printf("오류: 이전에 global == 1로 선언된 변수를 static으로 재선언(global == 0)했습니다. 종료합니다.\n");                            
                         exit(1);
-                    } else if (((declr_node->son->son->token.token_value == 0) && (declr_node->son->son->brother->token.token_value == 0)) && (func_table[j]->is_global == 0)) {
+                    } else if (((declr_node->son->son->token.token_value == 0) && (declr_node->son->son->brother->token.token_value == 0)) && (func_symbol->is_global == 0)) {
                         printf("오류: 이전에 global == 0로 선언된 변수를 키워드 없이 재선언(global == 1)했습니다. 종료합니다.\n");                            
                         exit(1);
                     }
 
 
                     if((ident_node->brother->son != NULL) && (ident_node->brother->son->brother->token.token_number == NUM_INT || ident_node->brother->son->brother->token.token_number == NUM_LONG || ident_node->brother->son->brother->token.token_number == NUM_UINT || ident_node->brother->son->brother->token.token_number == NUM_ULONG || ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) { // init_option = 1로 재선언한 경우 
-                        if (func_table[j]->init_option == 1) {
+                        if (func_symbol->init_option == 1) {
                             printf("오류: 초기값이 확정된 변수를 재선언하며 다시 초기값을 설졍하려고 합니다. 종료합니다.\n");
                             exit(1);
                         } 
                         
-                        if ((func_table[j]->type_tree->token.token_number == TYPE_ARRAY && func_table[j]->type_tree->son->brother != NULL && func_table[j]->type_tree->son->brother->token.token_number == KW_CHAR) && (ident_node->brother->son != NULL && ident_node->brother->son->brother->token.token_number == NT_EXP && ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열인 경우. 문자열을 ascii 배열로 바꾼다.
+                        if ((func_symbol->type_tree->token.token_number == TYPE_ARRAY && func_symbol->type_tree->son->brother != NULL && func_symbol->type_tree->son->brother->token.token_number == KW_CHAR) && (ident_node->brother->son != NULL && ident_node->brother->son->brother->token.token_number == NT_EXP && ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열인 경우. 문자열을 ascii 배열로 바꾼다.
                             char * string = lexval_finder(ident_node->brother->son->brother->son->token.token_value);
                             Node * init = string_to_init(string);
                             tree_malloc_cleaner(ident_node->brother->son->brother->son);
                             free(ident_node->brother->son->brother);
                             ident_node->brother->son->brother = init;
 
-                        } else if ((func_table[j]->type_tree->token.token_number == KW_POINTER && func_table[j]->type_tree->son->token.token_number == KW_NOSIGN && func_table[j]->type_tree->son->brother->token.token_number == KW_CHAR) && (ident_node->brother->son != NULL && ident_node->brother->son->brother->token.token_number == NT_EXP && ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 포인터에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
+                        } else if ((func_symbol->type_tree->token.token_number == KW_POINTER && func_symbol->type_tree->son->token.token_number == KW_NOSIGN && func_symbol->type_tree->son->brother->token.token_number == KW_CHAR) && (ident_node->brother->son != NULL && ident_node->brother->son->brother->token.token_number == NT_EXP && ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 포인터에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
                             char * string = lexval_finder(ident_node->brother->son->brother->son->token.token_value);
                             Symbol_info * str_symbol = string_to_symbol(string);
 
@@ -229,58 +230,51 @@ int symbol_maker(Node * declr_node) {
                         
                          if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NUM_INT || ident_node->brother->son->brother->token.token_number == NUM_LONG || ident_node->brother->son->brother->token.token_number == NUM_UINT || ident_node->brother->son->brother->token.token_number == NUM_ULONG)) { 
                             // 초기값이 상수인 경우
-                            if (func_table[j]->type_tree->token.token_number == KW_POINTER && atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)) != 0) {
+                            if (func_symbol->type_tree->token.token_number == KW_POINTER && atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)) != 0) {
                                 printf("오류: 포인터에 널 포인트 초기값이 아닌 정수를 대입하려 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
-                            } else if (func_table[j]->type_tree->token.token_number == TYPE_ARRAY) {
+                            } else if (func_symbol->type_tree->token.token_number == TYPE_ARRAY) {
                                 printf("오류: 배열 타입 변수에 배열이 아닌 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
                             }
-                            printf("이전 init_option이 %d이었던 변수의 초기값을 설정했습니다.\n", func_table[j]->init_option);
-                            func_table[j]->init_option = 1;
+                            printf("이전 init_option이 %d이었던 변수의 초기값을 설정했습니다.\n", func_symbol->init_option);
+                            func_symbol->init_option = 1;
                             char cut_val[12];
-                            snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), func_table[j]->type_tree));
+                            snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), func_symbol->type_tree));
                             int type_set_init_value = lexval_manager(cut_val);
-                            func_table[j]->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
+                            func_symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
                          } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) { // 초기값이 상수인 경우
                             // 초기값이 배열.
-                            if (func_table[j]->type_tree->token.token_number != TYPE_ARRAY) {
+                            if (func_symbol->type_tree->token.token_number != TYPE_ARRAY) {
                                 printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
                             }
-                            func_table[j]->init_option = 1;
-                            func_table[j]->init_val_list = static_init_type_checker(func_table[j]->type_tree, ident_node->brother->son->brother);
+                            func_symbol->init_option = 1;
+                            func_symbol->init_val_list = static_init_type_checker(func_symbol->type_tree, ident_node->brother->son->brother);
                         } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == SEM_SYMBOL)) {
                             // 초기값이 포인터.
-                            if (!(func_table[j]->type_tree->token.token_number == KW_POINTER && func_table[j]->type_tree->son->token.token_number == KW_NOSIGN && func_table[j]->type_tree->son->brother->token.token_number == KW_CHAR)) {
+                            if (!(func_symbol->type_tree->token.token_number == KW_POINTER && func_symbol->type_tree->son->token.token_number == KW_NOSIGN && func_symbol->type_tree->son->brother->token.token_number == KW_CHAR)) {
                                 printf("오류: 문자열 포인터 타입이 아닌 변수에 문자열을 대입하려 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
                             }
-                            func_table[j]->init_option = 1;
-                            func_table[j]->init_val_list = copy_tree(ident_node->brother->son->brother);
+                            func_symbol->init_option = 1;
+                            func_symbol->init_val_list = copy_tree(ident_node->brother->son->brother);
                         } else {    // 초기값이 있지만 상수가 아닌경우
                             printf("오류: extern 키워드가 있는 파일 스코프 변수는 초기값으로 상수 외의 값을 가질 수 없습니다. 종료합니다.\n");
                             exit(1);
                         }
 
                     } else if (!(declr_node->son->son->brother->token.token_value == 1) && (ident_node->brother->son == NULL)) { // init_option = 2로 재선언한 경우 
-                        if (func_table[j]->init_option == 3) {
-                            printf("이전 init_option이 %d이었던 변수의 option을 2로 설정했습니다.\n", func_table[j]->init_option);
-                            func_table[j]->init_option = 2;
+                        if (func_symbol->init_option == 3) {
+                            printf("이전 init_option이 %d이었던 변수의 option을 2로 설정했습니다.\n", func_symbol->init_option);
+                            func_symbol->init_option = 2;
                         }
                     }
                     
 
+                    int added_symbol_id = symbol_add(func_symbol, SYMBOL_TABLE_STACK_TOP);
 
-
-                    symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = func_table[j];
-
-                    if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-                        symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-                        symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-                    }
-
-                    return symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id;
+                    return added_symbol_id;
                     // 이전에 선언된 linkage 변수 처리 끝.
                 }
             }
@@ -305,29 +299,19 @@ int symbol_maker(Node * declr_node) {
             
 
             // ***** 심볼을 테이블에 저장 *****
-            func_table[func_table_count++] = symbol;
+            symbol_add(symbol, func_table);
+            int added_symbol_id = symbol_add(symbol, SYMBOL_TABLE_STACK_TOP);
 
-            if (func_table_count == func_table_limit) {
-                func_table_limit = func_table_limit * 2;
-                func_table = realloc(func_table, sizeof(Symbol_info*) * func_table_limit);
-            }
-
-            symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = func_table[func_table_count - 1];
-
-            if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-                symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-                symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-            }
 
             // ***** 저장한 심볼을 프린트하기 *****
             printf("\n***** Symbol Making End. Made Symbol's info: *****\n");
-            printf("\tName: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->name);
-            printf("\tID: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id);
+            printf("\tName: %d\n", symbol->name);
+            printf("\tID: %d\n", symbol->id);
             printf("\tType Tree:\n");
-            bin_tree_printer(symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->type_tree);
-            printf("\tSize: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->size);
-            printf("\tLocation.Type: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.type);
-            printf("\tLocation.Location: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.location);
+            bin_tree_printer(symbol->type_tree);
+            printf("\tSize: %d\n", symbol->size);
+            printf("\tLocation.Type: %d\n", symbol->location.type);
+            printf("\tLocation.Location: %d\n", symbol->location.location);
             printf("\tIs Function: NO\n");
             printf("\tHaving Body: NO (It's only about function.)\n");
             printf("\tIs Linkage: YES\n");
@@ -524,7 +508,7 @@ int symbol_maker(Node * declr_node) {
 
             
 
-            return symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id;
+            return added_symbol_id;
         }
         // ***** linkage 변수 처리부분 끝!!! *****
 
@@ -533,12 +517,14 @@ int symbol_maker(Node * declr_node) {
         
 
         //ident_node->토큰밸류 와 같은 심볼네임이 있는지 현재 테이블 순회해 검토. 있다면 오류 발생.
-        for (int j = 0; j <= symbol_table_count[symbol_table_stack_count - 1] - 1; j++) {        // 테이블 내부 순회
+        Symbol_table * top_table = SYMBOL_TABLE_STACK_TOP;
+        for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = top_table->symbols[j];
             printf("DEBUG. j: %d\n", j);
-            if (symbol_table_stack[symbol_table_stack_count - 1][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG. Table[%d] is NULL. Break.\n", j);
                 break;
-            } else if (ident_node->token.token_value == symbol_table_stack[symbol_table_stack_count - 1][j]->name) {
+            } else if (ident_node->token.token_value == symbol->name) {
                 printf("오류: 이미 선언된 Symbol Name <%d, %d>입니다. 종료합니다.\n", ident_node->token.token_number, ident_node->token.token_value);
                 exit(1);
             }
@@ -626,21 +612,16 @@ int symbol_maker(Node * declr_node) {
         }
 
         // ***** 심볼을 테이블에 저장 *****
-        symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = symbol;
-
-        if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-            symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-            symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-        }
+        int added_symbol_id = symbol_add(symbol, SYMBOL_TABLE_STACK_TOP);
 
         // ***** 저장한 심볼을 프린트하기 *****
         printf("\n***** Symbol Making End. Made Symbol's info: *****\n");
-        printf("\tName: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->name);
-        printf("\tID: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id);
-        printf("\tType Tree's Top: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->type_tree->token.token_number);
-        printf("\tSize: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->size);
-        printf("\tLocation.Type: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.type);
-        printf("\tLocation.Location: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.location);
+        printf("\tName: %d\n", symbol->name);
+        printf("\tID: %d\n", symbol->id);
+        printf("\tType Tree's Top: %d\n", symbol->type_tree->token.token_number);
+        printf("\tSize: %d\n", symbol->size);
+        printf("\tLocation.Type: %d\n", symbol->location.type);
+        printf("\tLocation.Location: %d\n", symbol->location.location);
         printf("\tIs Function: NO\n");
         printf("\tHaving Body: NO (It's only about function.)\n");
         printf("\tIs Linkage: NO\n");
@@ -648,19 +629,21 @@ int symbol_maker(Node * declr_node) {
         printf("\tInitial Option: %d\n", symbol->init_option);
         printf("\tInitial Value: %d\n\n\n", symbol->init_value);
 
-        return symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id;
+        return added_symbol_id;
         // 변수 선언 끝!
 
 
     } else { // !!!함수 선언일 경우!!!
         printf("선언되는 IDENT는 함수입니다.\n");
         // 이 함수가 이전에 변수로 선언된 적이 있는지 확인.
-        for (int j = 0; j <= symbol_table_count[symbol_table_stack_count - 1] - 1; j++) {        // 테이블 내부 순회
+        Symbol_table * top_table = SYMBOL_TABLE_STACK_TOP;
+        for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
             printf("DEBUG. j: %d\n", j);
-            if (symbol_table_stack[symbol_table_stack_count - 1][j] == NULL) {     
+            Symbol_info * symbol = top_table->symbols[j];
+            if (symbol == NULL) {     
                 printf("DEBUG. Table[%d] is NULL. Break.\n", j);
                 break;
-            } else if (ident_node->token.token_value == symbol_table_stack[symbol_table_stack_count - 1][j]->name && symbol_table_stack[symbol_table_stack_count - 1][j]->is_func == 0) {
+            } else if (ident_node->token.token_value == symbol->name && symbol->is_func == 0) {
                 printf("오류: 이미 변수로 선언된 Symbol Name <%d, %d>을, 함수로 다시 선언 시도하고 있습니다. 종료합니다.\n", ident_node->token.token_number, ident_node->token.token_value);
                 exit(1);
             }
@@ -681,10 +664,12 @@ int symbol_maker(Node * declr_node) {
         }
 
         // 이 함수가 이전에 함수로 선언된 적이 있는지 확인.
-        for (int j = 0; j <= func_table_count - 1; j++) {        // 함수 테이블 순회
+        for (int j = 0; j <= func_table->count - 1; j++) {        // 함수 테이블 순회
             printf("DEBUG. j: %d\n", j);
-            if (ident_node->token.token_value == func_table[j]->name) {
-                if (func_table[j]->is_func == 0) {
+            Symbol_info * func_symbol = func_table->symbols[j];
+
+            if (ident_node->token.token_value == func_symbol->name) {
+                if (func_symbol->is_func == 0) {
                     printf("오류: 이전에 linkage가 있는 변수로 선언된 Name입니다: Symbol Name <%d, %d>.\n", ident_node->token.token_number, ident_node->token.token_value);
                     exit(1);
                 }
@@ -692,10 +677,10 @@ int symbol_maker(Node * declr_node) {
                 printf("이전에 선언된 적이 있는 함수입니다: Symbol Name <%d, %d>. 새로운 심볼을 생성하지 않고, 해당 함수의 심볼을 이용합니다.\n", ident_node->token.token_number, ident_node->token.token_value);
 
                 Node * input_node_typetree = get_type_tree_from_func_declr(declr_node, ident_node);
-                if (compare_tree(input_node_typetree, func_table[j]->type_tree) == 0) {
+                if (compare_tree(input_node_typetree, func_symbol->type_tree) == 0) {
                     printf("오류: 이전에 선언된 함수의 타입과 다른 타입으로 선언되었습니다.\n");
                     printf("이전에 선언된 함수의 타입 트리:\n");
-                    bin_tree_printer(func_table[j]->type_tree);
+                    bin_tree_printer(func_symbol->type_tree);
                     printf("새로 선언된 함수의 타입 트리:\n");
                     bin_tree_printer(input_node_typetree);
                     tree_malloc_cleaner(input_node_typetree);
@@ -705,18 +690,18 @@ int symbol_maker(Node * declr_node) {
                     printf("정상:이전에 선언된 함수의 타입과 같은 타입으로 선언되었습니다.\n");
                 }
 
-                if (func_table[j]->is_global == 1 && declr_node->son->son->token.token_value == 1) {
+                if (func_symbol->is_global == 1 && declr_node->son->son->token.token_value == 1) {
                     printf("오류: 이전에 extern/키워드 없음으로 선언된 함수를 static으로 선언하고 있습니다. 종료합니다.\n");
                     exit(1);
                 }
 
-                if (func_table[j]->having_body == 0) {  // 정의된적 없는 함수인 경우
+                if (func_symbol->having_body == 0) {  // 정의된적 없는 함수인 경우
                     if (ident_node->brother->brother != NULL && ident_node->brother->brother->token.token_number == NT_BLOCK) {
                         if (symbol_table_stack_count == 1) {
                             printf("정상: 함수가 정의되었습니다.\n");
-                            func_table[j]->having_body = 1;
-                            func_table[j]->location.type = 1;
-                            func_table[j]->location.location = label_id_count++;
+                            func_symbol->having_body = 1;
+                            func_symbol->location.type = 1;
+                            func_symbol->location.location = label_id_count++;
                         } else {
                             printf("오류: 스코프 베이스가 아닌 곳에서 함수 정의가 시도되었습니다.\n");
                             exit(1);
@@ -729,14 +714,9 @@ int symbol_maker(Node * declr_node) {
                     }
                 }
 
-                symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = func_table[j];
+                int added_symbol_id = symbol_add(func_symbol, SYMBOL_TABLE_STACK_TOP);
 
-                if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-                    symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-                    symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-                }
-
-                return symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id;
+                return added_symbol_id;
                 // 이전에 선언된 함수 처리 끝.
             }
         }
@@ -778,37 +758,26 @@ int symbol_maker(Node * declr_node) {
         
 
         // ***** 심볼을 테이블에 저장 *****
-        func_table[func_table_count++] = symbol;
-
-        if (func_table_count == func_table_limit) {
-            func_table_limit = func_table_limit * 2;
-            func_table = realloc(func_table, sizeof(Symbol_info*) * func_table_limit);
-        }
-
-        symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = func_table[func_table_count - 1];
-
-        if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-            symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-            symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-        }
+        symbol_add(symbol, func_table);
+        int added_symbol_id = symbol_add(symbol, SYMBOL_TABLE_STACK_TOP);
 
         // ***** 저장한 심볼을 프린트하기 *****
         printf("\n***** Symbol Making End. Made Symbol's info: *****\n");
-        printf("\tName: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->name);
-        printf("\tID: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id);
+        printf("\tName: %d\n", symbol->name);
+        printf("\tID: %d\n", symbol->id);
         printf("\tType Tree:\n");
-        bin_tree_printer(symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->type_tree);
-        printf("\tSize: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->size);
-        printf("\tLocation.Type: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.type);
-        printf("\tLocation.Location: %d\n", symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->location.location);
+        bin_tree_printer(symbol->type_tree);
+        printf("\tSize: %d\n", symbol->size);
+        printf("\tLocation.Type: %d\n", symbol->location.type);
+        printf("\tLocation.Location: %d\n", symbol->location.location);
         printf("\tIs Function: YES\n");
-        if(symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->having_body == 1) {
+        if(symbol->having_body == 1) {
             printf("\tHaving Body: YES\n");
         } else {
             printf("\tHaving Body: NO\n");
         }
         printf("\tIs Linkage: YES\n");
-        if(symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->is_global == 1) {
+        if(symbol->is_global == 1) {
             printf("\tIs Global: YES\n");
         } else {
             printf("\tIs Global: NO\n");
@@ -817,7 +786,7 @@ int symbol_maker(Node * declr_node) {
         printf("\tInit Value: 0 (It's only about variation.)\n\n\n");
         
 
-        return symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1] - 1]->id;
+        return added_symbol_id;
     }
 
     
@@ -825,26 +794,29 @@ int symbol_maker(Node * declr_node) {
 
 Symbol_info * symbol_finder_from_ident_node(Node * ident_node) {
     for (int i = symbol_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-        for (int j = 0; j <= symbol_table_count[i] - 1; j++) {        // 테이블 내부 순회
-            if (symbol_table_stack[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        Symbol_table * table = symbol_table_stack[i];
+
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = table->symbols[j];
+
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG: symbol_table_stack[%d][%d] is NULL\n", i, j);
                 break;
-            } else if (ident_node->token.token_value == symbol_table_stack[i][j]->name) {
+            } else if (ident_node->token.token_value == symbol->name) {
                 printf("DEBUG: %d는 symbol_table_stack[%d][%d]에 정상적으로 선언된 심볼입니다.\n", ident_node->token.token_value, i, j);
 
-                if (symbol_table_stack[i][j]->is_func == 0 && ident_node->brother != NULL && ident_node->brother->token.token_number == NT_ARG_LIST) {
-                    printf("오류: 변수로 선언된 심볼(id: %d, name: %d)를, 노드 <%d, %d>에서 함수처럼 호출하고 있습니다.", symbol_table_stack[i][j]->id, symbol_table_stack[i][j]->name, ident_node->token.token_number, ident_node->token.token_value);
+                if (symbol->is_func == 0 && ident_node->brother != NULL && ident_node->brother->token.token_number == NT_ARG_LIST) {
+                    printf("오류: 변수로 선언된 심볼(id: %d, name: %d)를, 노드 <%d, %d>에서 함수처럼 호출하고 있습니다.", symbol->id, symbol->name, ident_node->token.token_number, ident_node->token.token_value);
                     exit(1);
-                } else if (symbol_table_stack[i][j]->is_func == 1 && (ident_node->brother == NULL || (ident_node->brother != NULL && ident_node->brother->token.token_number != NT_ARG_LIST))) {
-                    printf("오류: 함수로 선언된 심볼(id: %d, name: %d)를, 노드 <%d, %d>에서 변수처럼 호출하고 있습니다.", symbol_table_stack[i][j]->id, symbol_table_stack[i][j]->name, ident_node->token.token_number, ident_node->token.token_value);
+                } else if (symbol->is_func == 1 && (ident_node->brother == NULL || (ident_node->brother != NULL && ident_node->brother->token.token_number != NT_ARG_LIST))) {
+                    printf("오류: 함수로 선언된 심볼(id: %d, name: %d)를, 노드 <%d, %d>에서 변수처럼 호출하고 있습니다.", symbol->id, symbol->name, ident_node->token.token_number, ident_node->token.token_value);
                     exit(1);
                 }
 
-                
-                return symbol_table_stack[i][j];
+                return symbol;
             }
 
-            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol_table_stack[i][j]->name);
+            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol->name);
         }
     }
 
@@ -855,33 +827,37 @@ Symbol_info * symbol_finder_from_ident_node(Node * ident_node) {
 Symbol_info * symbol_finder_from_symbol_node(Node * symbol_node) {
     printf("DEBUG: 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n");
     for (int i = symbol_table_list_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-        for (int j = 0; j <= symbol_table_list_inside_count[i] - 1; j++) {        // 테이블 내부 순회
-            if (symbol_table_list[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        Symbol_table * table = symbol_table_list[i];
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = table->symbols[j];
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG: symbol_table_list[%d][%d] is NULL\n", i, j);
                 break;
-            } else if (symbol_node->token.token_value == symbol_table_list[i][j]->id) {
+            } else if (symbol_node->token.token_value == symbol->id) {
                 printf("DEBUG: Symbol ID %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_node->token.token_value, i, j);
                 
-                return symbol_table_list[i][j];
+                return symbol;
             }
 
-            printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol_table_list[i][j]->name);
+            printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol->name);
         }
     }
 
     printf("DEBUG: 심볼 테이블 리스트에서 심볼을 찾지 못했습니다. 심볼 테이블 스택을 순회합니다.\n");
     for (int i = symbol_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-        for (int j = 0; j <= symbol_table_count[i] - 1; j++) {        // 테이블 내부 순회
-            if (symbol_table_stack[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        Symbol_table * table = symbol_table_stack[i];
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = table->symbols[j];
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG: symbol_table_stack[%d][%d] is NULL\n", i, j);
                 break;
-            } else if (symbol_node->token.token_value == symbol_table_stack[i][j]->id) {
+            } else if (symbol_node->token.token_value == symbol->id) {
                 printf("DEBUG: Symbol ID %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_node->token.token_value, i, j);
 
-                return symbol_table_stack[i][j];
+                return symbol;
             }
 
-            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol_table_stack[i][j]->name);
+            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol->name);
         }
     }
 
@@ -894,33 +870,40 @@ Symbol_info * symbol_finder_from_symbol_id(int symbol_id) {
         printf("DEBUG: id가 명시변수 심볼 id 범위인 1~%d에 속하므로, 명시변수들 사이에서 심볼을 찾습니다.\n", symbol_id_count);
         printf("DEBUG: id가 %d인 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n", symbol_id);
         for (int i = symbol_table_list_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-            for (int j = 0; j <= symbol_table_list_inside_count[i] - 1; j++) {        // 테이블 내부 순회
-                if (symbol_table_list[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+            Symbol_table * table = symbol_table_list[i];
+
+            for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+                Symbol_info * symbol = table->symbols[j];
+
+                if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                     printf("DEBUG: symbol_table_list[%d][%d] is NULL\n", i, j);
                     break;
-                } else if (symbol_id == symbol_table_list[i][j]->id) {
+                } else if (symbol_id == symbol->id) {
                     printf("DEBUG: Symbol ID %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_id, i, j);
                     
-                    return symbol_table_list[i][j];
+                    return symbol;
                 }
 
-                printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol_table_list[i][j]->name);
+                printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol->name);
             }
         }
 
         printf("DEBUG: 심볼 테이블 리스트에서 심볼을 찾지 못했습니다. 심볼 테이블 스택을 순회합니다.\n");
         for (int i = symbol_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-            for (int j = 0; j <= symbol_table_count[i] - 1; j++) {        // 테이블 내부 순회
-                if (symbol_table_stack[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+            Symbol_table * table = symbol_table_stack[i];
+
+            for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+                Symbol_info * symbol = table->symbols[j];
+
+                if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                     printf("DEBUG: symbol_table_stack[%d][%d] is NULL\n", i, j);
                     break;
-                } else if (symbol_id == symbol_table_stack[i][j]->id) {
+                } else if (symbol_id == symbol->id) {
                     printf("DEBUG: Symbol ID %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_id, i, j);
-
-                    return symbol_table_stack[i][j];
+                    return symbol;
                 }
 
-                printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol_table_stack[i][j]->name);
+                printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol->name);
             }
         }
 
@@ -931,10 +914,10 @@ Symbol_info * symbol_finder_from_symbol_id(int symbol_id) {
         printf("DEBUG: id가 임시변수 심볼 id 범위인 (%d + 1)~ 에 속하므로, 임시변수들 사이에서 심볼을 찾습니다.\n", symbol_id_count);
         
         for (int i = 0; i < temp_count - (symbol_id_count + 1); i++) {      // 테이블 스택 순회
-            if (temp_table[i] != NULL && symbol_id == temp_table[i]->id) {
+            if (temp_table->symbols[i] != NULL && symbol_id == temp_table->symbols[i]->id) {
                 printf("DEBUG: Symbol ID %d는 temp_table[%d]에 정상적으로 선언된 심볼입니다.\n", symbol_id, i);
                     
-                return temp_table[i];
+                return temp_table->symbols[i];
             }
         }
 
@@ -947,33 +930,39 @@ Symbol_info * symbol_finder_from_symbol_id(int symbol_id) {
 Symbol_info * symbol_finder_from_symbol_name(int symbol_name) {
     printf("DEBUG: NAME이 %d인 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n", symbol_name);
     for (int i = symbol_table_list_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-        for (int j = 0; j <= symbol_table_list_inside_count[i] - 1; j++) {        // 테이블 내부 순회
-            if (symbol_table_list[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        Symbol_table * table = symbol_table_list[i];
+
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = table->symbols[j];
+
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG: symbol_table_list[%d][%d] is NULL\n", i, j);
                 break;
-            } else if (symbol_name == symbol_table_list[i][j]->name) {
+            } else if (symbol_name == symbol->name) {
                 printf("DEBUG: Symbol NAME %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_name, i, j);
-                
-                return symbol_table_list[i][j];
+                return symbol;
             }
 
-            printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol_table_list[i][j]->name);
+            printf("DEBUG: symbol_table_list[%d][%d]'s name is %d\n", i, j, symbol->name);
         }
     }
 
     printf("DEBUG: 심볼 테이블 리스트에서 심볼을 찾지 못했습니다. 심볼 테이블 스택을 순회합니다.\n");
     for (int i = symbol_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
-        for (int j = 0; j <= symbol_table_count[i] - 1; j++) {        // 테이블 내부 순회
-            if (symbol_table_stack[i][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        Symbol_table * table = symbol_table_stack[i];
+
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Symbol_info * symbol = table->symbols[j];
+
+            if (symbol == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
                 printf("DEBUG: symbol_table_stack[%d][%d] is NULL\n", i, j);
                 break;
-            } else if (symbol_name == symbol_table_stack[i][j]->name) {
+            } else if (symbol_name == symbol->name) {
                 printf("DEBUG: Symbol NAME %d는 symbol_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", symbol_name, i, j);
-
-                return symbol_table_stack[i][j];
+                return symbol;
             }
 
-            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol_table_stack[i][j]->name);
+            printf("DEBUG: symbol_table_stack[%d][%d]'s name is %d\n", i, j, symbol->name);
         }
     }
 
@@ -1585,11 +1574,7 @@ Symbol_info * string_to_symbol(char * string_in) {
     str_symbol->init_val_list = static_init_type_checker(str_symbol->type_tree, init);
     tree_malloc_cleaner(init);
 
-    symbol_table_stack[symbol_table_stack_count - 1][symbol_table_count[symbol_table_stack_count - 1]++] = str_symbol;
-    if (symbol_table_count[symbol_table_stack_count - 1] == symbol_table_limit[symbol_table_stack_count - 1]) {
-        symbol_table_limit[symbol_table_stack_count - 1] = symbol_table_limit[symbol_table_stack_count - 1] * 2;
-        symbol_table_stack[symbol_table_stack_count - 1] = realloc(symbol_table_stack[symbol_table_stack_count - 1], sizeof(Symbol_info*) * symbol_table_limit[symbol_table_stack_count - 1]);
-    }
+    symbol_add(str_symbol, SYMBOL_TABLE_STACK_TOP);
 
     free(string);
     return str_symbol;
@@ -2698,37 +2683,33 @@ int label_table_queue_limit;
 int label_table_queue_top;
 int label_table_queue_base;
 
-int * label_table_limit;
-int * label_table_count;
-
-Label_info *** label_table_queue;
+Label_table ** label_table_queue;
 
 void enqueue() {
     printf("Enqueuing Start. Current Table Queue Count: %d\n", label_table_queue_top);
-    label_table_limit[label_table_queue_top] = 8;
-    label_table_count[label_table_queue_top] = 0;
-    Label_info ** label_table = malloc(sizeof(Label_info*) * label_table_limit[label_table_queue_top]);
+    Label_table * label_table = malloc(sizeof(Label_table));
+    label_table->limit = 8;
+    label_table->count = 0;
+    label_table->labels = malloc(sizeof(Label_info*) * 8);
+
     label_table_queue[label_table_queue_top++] = label_table;
     
     if (label_table_queue_top == label_table_queue_limit) {
-        label_table_queue_limit = label_table_queue_limit * 2;
-        label_table_queue = realloc(label_table_queue, sizeof(Label_info**) * label_table_queue_limit);
-        memset((char*)label_table_queue + (label_table_queue_limit / 2) * sizeof(Label_info**), 0, (label_table_queue_limit / 2) * sizeof(Label_info**));
-        
-        label_table_limit = realloc(label_table_limit, sizeof(int) * label_table_queue_limit);
-        label_table_count = realloc(label_table_count, sizeof(int) * label_table_queue_limit);
+        label_table_queue_limit *= 2;
+        label_table_queue = realloc(label_table_queue, sizeof(Label_table*) * label_table_queue_limit);
     }
 
-    printf("Enqueuing Start. Current Table Queue Count: %d\n", label_table_queue_top);
+    printf("Enqueuing Finish. Current Table Queue Count: %d\n", label_table_queue_top);
 }
 
 void dequeue() {
     printf("Dequeuing\n");
     
     // 내부 전부 free 할것.
-    for (int j = 0; j <= label_table_count[label_table_queue_base] - 1; j++) {        // 테이블 내부 순회
-        free(label_table_queue[label_table_queue_base][j]);
+    for (int j = 0; j <= label_table_queue[label_table_queue_base]->count - 1; j++) {        // 테이블 내부 순회
+        free(label_table_queue[label_table_queue_base]->labels[j]);
     }
+    free(label_table_queue[label_table_queue_base]->labels);
     free(label_table_queue[label_table_queue_base]);
     
 
@@ -2739,14 +2720,16 @@ void dequeue() {
 int label_name_saver(Node * label_node) {
 
     printf("Saving Label Name %d\n", label_node->token.token_value);
+    
+    Label_table * top_table = label_table_queue[label_table_queue_top - 1];
 
     //label_node->토큰밸류 와 같은 라벨네임이 있는지 현재 테이블 순회해 검토. 있다면 오류 발생.
-    for (int j = 0; j <= label_table_count[label_table_queue_top - 1] - 1; j++) {        // 테이블 내부 순회
+    for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
         // printf("DEBUG. j: %d\n", j);
-        if (label_table_queue[label_table_queue_top - 1][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+        if (top_table->labels[j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
             //printf("DEBUG. Table[%d] is NULL. Break.\n", j);
             break;
-        } else if (label_node->token.token_value == label_table_queue[label_table_queue_top - 1][j]->name) {
+        } else if (label_node->token.token_value == top_table->labels[j]->name) {
             printf("오류: 이미 선언된 Label Name <%d, %d>입니다. 종료합니다.\n", label_node->token.token_number, label_node->token.token_value);
             exit(1);
         }
@@ -2758,32 +2741,34 @@ int label_name_saver(Node * label_node) {
     label->name = label_node->token.token_value;
     label->id = label_id_count++;
 
-    label_table_queue[label_table_queue_top - 1][label_table_count[label_table_queue_top - 1]++] = label;
+    top_table->labels[top_table->count++] = label;
 
-    if (label_table_count[label_table_queue_top - 1] == label_table_limit[label_table_queue_top - 1]) {
-        label_table_limit[label_table_queue_top - 1] = label_table_limit[label_table_queue_top - 1] * 2;
-        label_table_queue[label_table_queue_top - 1] = realloc(label_table_queue[label_table_queue_top - 1], sizeof(Label_info*) * label_table_limit[label_table_queue_top - 1]);
+    if (top_table->count == top_table->limit) {
+        top_table->limit *= 2;
+        top_table->labels = realloc(top_table->labels, sizeof(Label_info*) * top_table->limit);
     }
 
     printf("\n***** Label Making End. Made Label's info: *****\n");
-    printf("\tName: %d\n", label_table_queue[label_table_queue_top - 1][label_table_count[label_table_queue_top - 1] - 1]->name);
-    printf("\tID: %d\n", label_table_queue[label_table_queue_top - 1][label_table_count[label_table_queue_top - 1] - 1]->id);
+    printf("\tName: %d\n", top_table->labels[top_table->count - 1]->name);
+    printf("\tID: %d\n", top_table->labels[top_table->count - 1]->id);
     
-    return label_table_queue[label_table_queue_top - 1][label_table_count[label_table_queue_top - 1] - 1]->id;
+    return top_table->labels[top_table->count - 1]->id;
 }
 
 int label_name_finder(int label_token_value) {
-        for (int j = 0; j <= label_table_count[label_table_queue_base] - 1; j++) {        // 테이블 내부 순회
-            if (label_table_queue[label_table_queue_base][j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
-                printf("DEBUG: label_table_queue[%d][%d] is NULL\n", label_table_queue_base, j);
-                break;
-            } else if (label_token_value == label_table_queue[label_table_queue_base][j]->name) {
-                printf("DEBUG: %d는 label_table_queue[%d][%d]에 정상적으로 선언된 심볼입니다.\n", label_token_value, label_table_queue_base, j);
-                return label_table_queue[label_table_queue_base][j]->id;
-            }
-
-            printf("DEBUG: label_table_queue[%d][%d]'s name is %d\n", label_table_queue_base, j, label_table_queue[label_table_queue_base][j]->name);
+    Label_table * base_table = label_table_queue[label_table_queue_base];
+    
+    for (int j = 0; j <= base_table->count - 1; j++) {        // 테이블 내부 순회
+        if (base_table->labels[j] == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+            printf("DEBUG: label_table_queue[%d][%d] is NULL\n", label_table_queue_base, j);
+            break;
+        } else if (label_token_value == base_table->labels[j]->name) {
+            printf("DEBUG: %d는 label_table_queue[%d][%d]에 정상적으로 선언된 심볼입니다.\n", label_token_value, label_table_queue_base, j);
+            return base_table->labels[j]->id;
         }
+
+        printf("DEBUG: label_table_queue[%d][%d]'s name is %d\n", label_table_queue_base, j, base_table->labels[j]->name);
+    }
     
 
     printf("오류: 선언되지 않은 Symbol Name %d을 사용하려 합니다. 종료합니다.\n", label_token_value);
@@ -2816,27 +2801,20 @@ int case_table_list_count;
 int case_table_stack_limit;
 int case_table_stack_count;
 
-int * case_table_limit;
-int * case_table_count;
-int * case_table_stack_saving_for_list;
-
-Switch_info *** case_table_list;
-Switch_info *** case_table_stack;
+Switch_table ** case_table_list;
+Switch_table ** case_table_stack;
 
 void push_switch() {
     printf("Pushing Start. Current Case Table stack count: %d\n", case_table_stack_count);
-    case_table_limit[case_table_stack_count] = 8;
-    case_table_count[case_table_stack_count] = 0;
-    Switch_info ** case_table = malloc(sizeof(Switch_info*) * case_table_limit[case_table_stack_count]);
+    Switch_table * case_table = malloc(sizeof(Switch_table));
+    case_table->limit = 8;
+    case_table->count = 0;
+    case_table->cases = malloc(sizeof(Switch_info*) * 8);
     case_table_stack[case_table_stack_count++] = case_table;
     
     if (case_table_stack_count == case_table_stack_limit) {
-        case_table_stack_limit = case_table_stack_limit * 2;
-        case_table_stack = realloc(case_table_stack, sizeof(Switch_info**) * case_table_stack_limit);
-        memset((char*)case_table_stack + (case_table_stack_limit / 2) * sizeof(Switch_info**), 0, (case_table_stack_limit / 2) * sizeof(Switch_info**));
-        
-        case_table_limit = realloc(case_table_limit, sizeof(int) * case_table_stack_limit);
-        case_table_count = realloc(case_table_count, sizeof(int) * case_table_stack_limit);
+        case_table_stack_limit *= 2;
+        case_table_stack = realloc(case_table_stack, sizeof(Switch_table*) * case_table_stack_limit);
     }
 
     printf("Pushing Finish. Current Table stack count: %d.\n", case_table_stack_count);
@@ -2844,22 +2822,17 @@ void push_switch() {
 
 int pop_switch() {
     printf("Popping\n");
-    case_table_stack_saving_for_list[case_table_list_count] = case_table_count[--case_table_stack_count];
-    case_table_list[case_table_list_count++] = case_table_stack[case_table_stack_count];
+    case_table_list[case_table_list_count++] = case_table_stack[--case_table_stack_count];
     case_table_stack[case_table_stack_count] = NULL;
     
     if (case_table_list_count == case_table_list_limit) {
-        case_table_list_limit = case_table_list_limit * 2;
-        case_table_list = realloc(case_table_list, sizeof(Switch_info**) * case_table_list_limit);
-        case_table_stack_saving_for_list = realloc(case_table_stack_saving_for_list, sizeof(Switch_info**) * case_table_list_limit);
+        case_table_list_limit *= 2;
+        case_table_list = realloc(case_table_list, sizeof(Switch_table*) * case_table_list_limit);
     }
 
     if ((case_table_stack_count <= case_table_stack_limit / 4) && (case_table_stack_count > 0)) {
-        case_table_stack_limit = case_table_stack_limit / 2;
-        case_table_stack = realloc(case_table_stack, sizeof(Switch_info**) * case_table_stack_limit);
-        
-        case_table_limit = realloc(case_table_limit, sizeof(int) * case_table_stack_limit);
-        case_table_count = realloc(case_table_count, sizeof(int) * case_table_stack_limit);
+        case_table_stack_limit /= 2;
+        case_table_stack = realloc(case_table_stack, sizeof(Switch_table*) * case_table_stack_limit);
     }
 
     return case_table_list_count - 1;
@@ -2868,13 +2841,14 @@ int pop_switch() {
 
 int case_saver(int case_val) {
     int case_val_int = atoi(lexval_finder(case_val));
+    Switch_table * top_table = case_table_stack[case_table_stack_count - 1];
 
     printf("Saving Case Value %d\n", case_val_int);
 
     //case_val와 같은 값이 있는지 현재 테이블 순회해 검토. 있다면 오류 발생.
-    for (int j = 0; j <= case_table_count[case_table_stack_count - 1] - 1; j++) {        // 테이블 내부 순회
+    for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
         printf("DEBUG. j: %d\n", j);
-        if ((case_val_int == atoi(lexval_finder(case_table_stack[case_table_stack_count - 1][j]->name))) && (case_table_stack[case_table_stack_count - 1][j]->is_default == 0)) {
+        if ((case_val_int == atoi(lexval_finder(top_table->cases[j]->name))) && (top_table->cases[j]->is_default == 0)) {
             printf("오류: 이미 선언된 Case Value %d입니다. 종료합니다.\n", case_val_int);
             exit(1);
         }
@@ -2887,27 +2861,28 @@ int case_saver(int case_val) {
     case_label->name = case_val;
     case_label->id = label_id_count++;
     
-    case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1]++] = case_label;
+    top_table->cases[top_table->count++] = case_label;
 
-    if (case_table_count[case_table_stack_count - 1] == case_table_limit[case_table_stack_count - 1]) {
-        case_table_limit[case_table_stack_count - 1] = case_table_limit[case_table_stack_count - 1] * 2;
-        case_table_stack[case_table_stack_count - 1] = realloc(case_table_stack[case_table_stack_count - 1], sizeof(Switch_info*) * case_table_limit[case_table_stack_count - 1]);
+    if (top_table->count == top_table->limit) {
+        top_table->limit *= 2;
+        top_table->cases = realloc(top_table->cases, sizeof(Switch_info*) * top_table->limit);
     }
 
-    printf("Case Value %d를 ID %d로 Table %d에 저장했습니다.\n", case_val_int, case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1] - 1]->id, case_table_stack_count - 1);
+    printf("Case Value %d를 ID %d로 Table %d에 저장했습니다.\n", case_val_int, top_table->cases[top_table->count - 1]->id, case_table_stack_count - 1);
 
-    return case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1] - 1]->id;
+    return top_table->cases[top_table->count - 1]->id;
 }
 
 
 int default_saver() {
+    Switch_table * top_table = case_table_stack[case_table_stack_count - 1];
 
     printf("Saving Default\n");
 
     //default가 이미 있는지 현재 테이블 순회해 검토. 있다면 오류 발생.
-    for (int j = 0; j <= case_table_count[case_table_stack_count - 1] - 1; j++) {        // 테이블 내부 순회
+    for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
         printf("DEBUG. j: %d\n", j);
-        if (case_table_stack[case_table_stack_count - 1][j]->is_default == 1) {
+        if (top_table->cases[j]->is_default == 1) {
             printf("오류: 한 개의 Switch 문 안에 두개 이상의 default가 사용되었습니다. 종료합니다.\n");
             exit(1);
         }
@@ -2921,16 +2896,16 @@ int default_saver() {
     case_label->name = 0;
     case_label->id = label_id_count++;
     
-    case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1]++] = case_label;
+    top_table->cases[top_table->count++] = case_label;
 
-    if (case_table_count[case_table_stack_count - 1] == case_table_limit[case_table_stack_count - 1]) {
-        case_table_limit[case_table_stack_count - 1] = case_table_limit[case_table_stack_count - 1] * 2;
-        case_table_stack[case_table_stack_count - 1] = realloc(case_table_stack[case_table_stack_count - 1], sizeof(Switch_info*) * case_table_limit[case_table_stack_count - 1]);
+    if (top_table->count == top_table->limit) {
+        top_table->limit *= 2;
+        top_table->cases = realloc(top_table->cases, sizeof(Switch_info*) * top_table->limit);
     }
 
-    printf("Default를 ID %d로 Table %d에 저장했습니다.\n", case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1] - 1]->id, case_table_stack_count - 1);
+    printf("Default를 ID %d로 Table %d에 저장했습니다.\n", top_table->cases[top_table->count - 1]->id, case_table_stack_count - 1);
 
-    return case_table_stack[case_table_stack_count - 1][case_table_count[case_table_stack_count - 1] - 1]->id;
+    return top_table->cases[top_table->count - 1]->id;
 }
 
 
@@ -3250,33 +3225,25 @@ Node * semantic_analyzer(Node * parse_input, char * symbast_name)
     symbol_table_list_count = 0;
     symbol_table_stack_limit = 4;
     symbol_table_stack_count = 0;
-    symbol_table_list = calloc(symbol_table_list_limit, sizeof(Symbol_info**));
-    symbol_table_stack = calloc(symbol_table_stack_limit, sizeof(Symbol_info**));
-    symbol_table_list_inside_count = calloc(symbol_table_list_limit, sizeof(int));
+    symbol_table_list = calloc(symbol_table_list_limit, sizeof(Symbol_table*));
+    symbol_table_stack = calloc(symbol_table_stack_limit, sizeof(Symbol_table*));
 
-    symbol_table_limit = malloc(sizeof(int) * symbol_table_stack_limit);
-    symbol_table_count = malloc(sizeof(int) * symbol_table_stack_limit);
-
-    func_table_limit = 4;
-    func_table_count = 0;
-    func_table = malloc(sizeof(Symbol_info*) * func_table_limit);
+    func_table = malloc(sizeof(Symbol_table));
+    func_table->limit = 4;
+    func_table->count = 0;
+    func_table->symbols = malloc(sizeof(Symbol_info*) * func_table->limit);
 
     label_table_queue_limit = 4;
     label_table_queue_top = 0;
     label_table_queue_base = 0;
-    label_table_queue = calloc(label_table_queue_limit, sizeof(Label_info**));
-    label_table_limit = malloc(sizeof(int) * label_table_queue_limit);
-    label_table_count = malloc(sizeof(int) * label_table_queue_limit);
-
+    label_table_queue = calloc(label_table_queue_limit, sizeof(Label_table*));
+    
     case_table_list_limit = 8;
     case_table_list_count = 0;
     case_table_stack_limit = 4;
     case_table_stack_count = 0;
-    case_table_limit = malloc(sizeof(int) * case_table_stack_limit);
-    case_table_count = malloc(sizeof(int) * case_table_stack_limit);
-    case_table_stack_saving_for_list = malloc(sizeof(int) * case_table_list_limit);
-    case_table_list = calloc(case_table_list_limit, sizeof(Switch_info**));
-    case_table_stack = calloc(case_table_stack_limit, sizeof(Switch_info**));
+    case_table_list = calloc(case_table_list_limit, sizeof(Switch_table*));
+    case_table_stack = calloc(case_table_stack_limit, sizeof(Switch_table*));
 
     
     Node * symbolized_ast;

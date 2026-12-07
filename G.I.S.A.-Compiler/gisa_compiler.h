@@ -356,6 +356,25 @@ typedef struct Switch_info {
 } Switch_info;
 
 
+typedef struct {
+    Symbol_info ** symbols;
+    int count;
+    int limit;
+} Symbol_table;
+
+typedef struct {
+    Label_info ** labels;
+    int count;
+    int limit;
+} Label_table;
+
+typedef struct {
+    Switch_info ** cases;
+    int count;
+    int limit;
+} Switch_table;
+
+
 int lexval_manager (char *name);
 char * lexval_finder (int table_num);
 int check_right_word_boundary(char right);
@@ -382,12 +401,11 @@ int is_tree_having_token_number(Node * node, int number);
 extern int temp_count;
 extern Lexeme_value * lex_val_table;
 extern int symbol_id_count, label_id_count;
-extern Switch_info *** case_table_list;
-extern int * case_table_stack_saving_for_list;
+extern Switch_table ** case_table_list;
 extern Symbol_info * symbol_finder_from_symbol_node(Node * symbol_node);
 extern Symbol_info * symbol_finder_from_symbol_id(int symbol_id);
 extern Symbol_info * symbol_finder_from_symbol_name(int symbol_name);
-extern Symbol_info ** temp_table;
+extern Symbol_table * temp_table;
 extern int type_tree_size(Node * node);
 extern int stack_location;
 extern Node * static_init_type_checker(Node * type, Node * init_tree);
