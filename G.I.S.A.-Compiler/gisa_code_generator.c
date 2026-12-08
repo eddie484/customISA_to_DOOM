@@ -85,12 +85,10 @@ Node * asm_pass1_nt_function(Node * tag){
         }
         
         printf("Processing: asm_pass1_nt_function\n");
-        Node * x1 = asm_pass1_nt_instr_loop(tag->son);
-        Node * x2 = asm_pass1_nt_param_receive(tag->son->brother);
-        Node * x3 = asm_pass1_nt_block(tag->son->brother->brother);
+        Node * x1 = asm_pass1_nt_param_receive(tag->son);
+        Node * x2 = asm_pass1_nt_block(tag->son->brother);
 
         x1->brother = x2;
-        x2->brother = x3;
 
         Node * n = node_maker(x1, brother_func, ASM_FUNCTION, tag->token.token_value);
 

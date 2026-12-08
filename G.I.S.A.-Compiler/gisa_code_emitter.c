@@ -138,8 +138,8 @@ void asm_printer(Node * node, FILE * codeemitfp){
             
         case ASM_FUNCTION: {
             char * label_name = lexval_finder(node->token.token_value);
-            printf("%s:\n", label_name);
-            fprintf(codeemitfp, "%s:\n", label_name);
+            printf("\n%s:\n", label_name);
+            fprintf(codeemitfp, "\n%s:\n", label_name);
             break;
         }
             
@@ -688,8 +688,16 @@ void asm_printer(Node * node, FILE * codeemitfp){
                 }
 
                 case ASM_JMPL: {
-                    printf("\tJMPL R%d LABEL_%d\n", node->son->brother->token.token_value, node->son->brother->brother->brother->token.token_value);
-                    fprintf(codeemitfp, "\tJMPL R%d LABEL_%d\n", node->son->brother->token.token_value, node->son->brother->brother->brother->token.token_value);
+                    if (node->son->brother->token.token_value == 15) {
+                        char * label_name = lexval_finder(node->son->brother->brother->brother->token.token_value);
+                        printf("\tJMPL R%d %s\n", node->son->brother->token.token_value, label_name);
+                        fprintf(codeemitfp, "\tJMPL R%d %s\n", node->son->brother->token.token_value, label_name);
+
+                    } else {
+                        printf("\tJMPL R%d LABEL_%d\n", node->son->brother->token.token_value, node->son->brother->brother->brother->token.token_value);
+                        fprintf(codeemitfp, "\tJMPL R%d LABEL_%d\n", node->son->brother->token.token_value, node->son->brother->brother->brother->token.token_value);
+                    }
+                    
                     break;
                 }
 

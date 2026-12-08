@@ -701,7 +701,7 @@ int symbol_maker(Node * declr_node) {
                             printf("정상: 함수가 정의되었습니다.\n");
                             func_symbol->having_body = 1;
                             func_symbol->location.type = 1;
-                            func_symbol->location.location = label_id_count++;
+                            func_symbol->location.location = func_symbol->name;
                         } else {
                             printf("오류: 스코프 베이스가 아닌 곳에서 함수 정의가 시도되었습니다.\n");
                             exit(1);
@@ -742,7 +742,7 @@ int symbol_maker(Node * declr_node) {
             if (symbol_table_stack_count == 1) {
                 symbol->having_body = 1;
                 symbol->location.type = 1;
-                symbol->location.location = label_id_count++;
+                symbol->location.location = ident_node->token.token_value;
             } else {
                 printf("오류: 스코프 베이스가 아닌 곳에서 함수 정의가 시도되었습니다.");
                 exit(1);
