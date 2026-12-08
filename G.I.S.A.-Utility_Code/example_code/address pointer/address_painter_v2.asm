@@ -1,0 +1,4393 @@
+.global scan_uart
+.global print_uart
+.global string_printer
+.global string_scanner
+.global print_hdmi
+.global palette_changer
+.global atoui
+.global draw_vline
+.global draw_hline
+.global draw_rect
+.global fill_rect
+.global main
+	MOVI R1 #49
+.data DATA_ID_55 1 49
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #80
+.data - 1 80
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #68
+.data - 1 68
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #50
+.data DATA_ID_56 1 50
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #80
+.data - 1 80
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #67
+.data - 1 67
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #51
+.data DATA_ID_57 1 51
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #68
+.data - 1 68
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #86
+.data - 1 86
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #76
+.data - 1 76
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #52
+.data DATA_ID_58 1 52
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #68
+.data - 1 68
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #72
+.data - 1 72
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #122
+.data - 1 122
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #76
+.data - 1 76
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #53
+.data DATA_ID_59 1 53
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #68
+.data - 1 68
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #82
+.data - 1 82
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #54
+.data DATA_ID_60 1 54
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #70
+.data - 1 70
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #82
+.data - 1 82
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_67 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_68 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_69 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_70 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_71 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_72 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_73 1 80
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_74 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_75 1 41
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #112
+.data - 1 112
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_76 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_81 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_82 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_83 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_84 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #73
+.data DATA_ID_85 1 73
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #32
+.data DATA_ID_86 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_87 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_96 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_97 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_98 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #95
+.data - 1 95
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #112
+.data - 1 112
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_99 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_100 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #95
+.data - 1 95
+	MOVI R1 #98
+.data - 1 98
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #109
+.data - 1 109
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_101 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_102 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_103 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_104 1 80
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_105 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_106 1 41
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_107 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_108 1 41
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #112
+.data - 1 112
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_109 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_118 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_119 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_120 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #95
+.data - 1 95
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #102
+.data - 1 102
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_121 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_122 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #95
+.data - 1 95
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_123 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_124 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_125 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_126 1 80
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_127 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_128 1 41
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_129 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_130 1 41
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #112
+.data - 1 112
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_131 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_142 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_143 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_144 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_145 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_146 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_147 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_148 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_149 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_150 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_151 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #83
+.data DATA_ID_152 1 83
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_153 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_154 1 41
+	MOVI R1 #44
+.data - 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_155 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #98
+.data DATA_ID_156 1 98
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #110
+.data - 1 110
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_157 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_168 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_169 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_170 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #121
+.data - 1 121
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_171 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_172 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_173 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_174 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_175 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #80
+.data DATA_ID_176 1 80
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #99
+.data - 1 99
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #58
+.data - 1 58
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #10
+.data DATA_ID_177 1 10
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #83
+.data DATA_ID_178 1 83
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #114
+.data - 1 114
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #97
+.data - 1 97
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #40
+.data - 1 40
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_179 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #41
+.data DATA_ID_180 1 41
+	MOVI R1 #44
+.data - 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #119
+.data - 1 119
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #44
+.data DATA_ID_181 1 44
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #103
+.data - 1 103
+	MOVI R1 #104
+.data - 1 104
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #98
+.data DATA_ID_182 1 98
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #120
+.data - 1 120
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #115
+.data - 1 115
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #102
+.data - 1 102
+	MOVI R1 #105
+.data - 1 105
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #108
+.data - 1 108
+	MOVI R1 #101
+.data - 1 101
+	MOVI R1 #100
+.data - 1 100
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #116
+.data - 1 116
+	MOVI R1 #111
+.data - 1 111
+	MOVI R1 #32
+.data - 1 32
+	MOVI R1 #0
+.data - 1 0
+	MOVI R1 #33
+.data DATA_ID_183 1 33
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #10
+.data - 1 10
+	MOVI R1 #0
+.data - 1 0
+
+
+JMP CPU_START
+
+scan_uart:
+LABEL_1:
+	STR R15 R14 #-40
+	STR R13 R14 #-44
+	MOV R13 R14
+	ADDI R14 R13 #-48
+
+	MOVI R0 #256
+    MOVH R7 #65535
+wait_until_receive_uart:
+    LDR R0 R7 #0
+	CMPIS R0 #256
+	BEQ wait_until_receive_uart
+
+	MOV R14 R13
+	LDR R13 R14 #-44
+	LDR R15 R14 #-40
+	JMP R15
+print_uart:
+LABEL_2:
+	STR R15 R14 #-48
+	STR R13 R14 #-52
+	MOV R13 R14
+	ADDI R14 R13 #-56
+
+	MOVH R7 #65535
+wait_until_tdx_free:
+	LDR R0 R7 #4
+	CMPIS R0 #1
+	BEQ wait_until_tdx_free
+
+	STR R4 R7 #0
+
+	MOVI R0 #0
+	MOV R14 R13
+	LDR R13 R14 #-52
+	LDR R15 R14 #-48
+	JMP R15
+
+string_printer:
+LABEL_3:
+	STR R15 R14 #-48
+	STR R13 R14 #-52
+	MOV R13 R14
+	ADDI R14 R13 #-56
+
+	MOVH R7 #65535
+
+string_printer_print_loop:
+string_printer_wait_until_tdx_free:
+	LDR R0 R7 #4
+	CMPIS R0 #1
+	BEQ string_printer_wait_until_tdx_free
+
+	LDRB R5 R4 #0
+
+	CMPIS R5 #0
+	BEQ string_printer_print_loop_end
+
+	STRB R5 R7 #0
+	ADDI R4 R4 #1
+	BAL string_printer_print_loop
+
+string_printer_print_loop_end:
+	MOVI R0 #0
+	MOV R14 R13
+	LDR R13 R14 #-52
+	LDR R15 R14 #-48
+	JMP R15
+
+string_scanner:
+LABEL_4:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-176
+	MOVI R1 #0
+	STR R1 R13 #-184
+	LDR R3 R13 #-184
+	MOV R1 R3
+	STR R1 R13 #-180
+LABEL_75:
+LABEL_76:
+	MOVI R1 #1
+	STR R1 R13 #-284
+	LDR R2 R13 #-284
+	CMPIS R2 #0
+	BEQ LABEL_77
+	JMPL R15 LABEL_1
+	MOV R1 R0
+	STR R1 R13 #-188
+	LDR R3 R13 #-188
+	MOV R1 R3
+	STRB R1 R13 #-189
+	LDRSB R3 R13 #-189
+	MOV R1 R3
+	STRB R1 R13 #-190
+	MOVI R1 #1
+	STR R1 R13 #-198
+	LDRSB R3 R13 #-190
+	MOV R1 R3
+	STR R1 R13 #-194
+	MOVI R1 #13
+	STR R1 R13 #-202
+	LDR R2 R13 #-194
+	LDR R3 R13 #-202
+	CMPS R2 R3
+	BEQ LABEL_79
+	MOVI R1 #0
+	STR R1 R13 #-198
+LABEL_79:
+	LDR R2 R13 #-198
+	CMPIS R2 #0
+	BEQ LABEL_80
+	LDR R2 R13 #-180
+	MULI R1 R2 #1
+	STR R1 R13 #-206
+	LDR R2 R13 #-176
+	LDR R3 R13 #-206
+	ADD R1 R2 R3
+	STR R1 R13 #-136
+	MOVI R1 #0
+	STR R1 R13 #-211
+	LDR R3 R13 #-211
+	MOV R1 R3
+	STRB R1 R13 #-207
+	LDR R2 R13 #-136
+	LDRSB R1 R13 #-207
+	STRB R1 R2 #0
+	MOVI R1 #0
+	STR R1 R13 #-215
+	LDR R3 R13 #-215
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+	BAL LABEL_88
+LABEL_80:
+	MOVI R1 #1
+	STR R1 R13 #-243
+	MOVI R1 #1
+	STR R1 R13 #-223
+	LDRSB R3 R13 #-190
+	MOV R1 R3
+	STR R1 R13 #-219
+	MOVI R1 #8
+	STR R1 R13 #-227
+	LDR R2 R13 #-219
+	LDR R3 R13 #-227
+	CMPS R2 R3
+	BEQ LABEL_81
+	MOVI R1 #0
+	STR R1 R13 #-223
+LABEL_81:
+	LDR R2 R13 #-223
+	CMPIS R2 #0
+	BNE LABEL_83
+	MOVI R1 #1
+	STR R1 R13 #-235
+	LDRSB R3 R13 #-190
+	MOV R1 R3
+	STR R1 R13 #-231
+	MOVI R1 #127
+	STR R1 R13 #-239
+	LDR R2 R13 #-231
+	LDR R3 R13 #-239
+	CMPS R2 R3
+	BEQ LABEL_82
+	MOVI R1 #0
+	STR R1 R13 #-235
+LABEL_82:
+	LDR R2 R13 #-235
+	CMPIS R2 #0
+	BNE LABEL_83
+	MOVI R1 #0
+	STR R1 R13 #-243
+LABEL_83:
+	LDR R2 R13 #-243
+	CMPIS R2 #0
+	BEQ LABEL_86
+	MOVI R1 #1
+	STR R1 R13 #-247
+	MOVI R1 #0
+	STR R1 R13 #-251
+	LDR R2 R13 #-180
+	LDR R3 R13 #-251
+	CMPS R2 R3
+	BNE LABEL_84
+	MOVI R1 #0
+	STR R1 R13 #-247
+LABEL_84:
+	LDR R2 R13 #-247
+	CMPIS R2 #0
+	BEQ LABEL_85
+	MOVI R1 #1
+	STR R1 R13 #-259
+	LDR R2 R13 #-180
+	LDR R3 R13 #-259
+	SUB R1 R2 R3
+	STR R1 R13 #-255
+	LDR R3 R13 #-255
+	MOV R1 R3
+	STR R1 R13 #-180
+	LDR R2 R13 #-180
+	MULI R1 R2 #1
+	STR R1 R13 #-263
+	LDR R2 R13 #-176
+	LDR R3 R13 #-263
+	ADD R1 R2 R3
+	STR R1 R13 #-140
+	MOVI R1 #0
+	STR R1 R13 #-268
+	LDR R3 R13 #-268
+	MOV R1 R3
+	STRB R1 R13 #-264
+	LDR R2 R13 #-140
+	LDRSB R1 R13 #-264
+	STRB R1 R2 #0
+LABEL_85:
+	BAL LABEL_87
+LABEL_86:
+	LDR R2 R13 #-180
+	MULI R1 R2 #1
+	STR R1 R13 #-272
+	LDR R2 R13 #-176
+	LDR R3 R13 #-272
+	ADD R1 R2 R3
+	STR R1 R13 #-144
+	LDR R2 R13 #-144
+	LDRSB R1 R13 #-190
+	STRB R1 R2 #0
+	MOVI R1 #1
+	STR R1 R13 #-280
+	LDR R2 R13 #-180
+	LDR R3 R13 #-280
+	ADD R1 R2 R3
+	STR R1 R13 #-276
+	LDR R3 R13 #-276
+	MOV R1 R3
+	STR R1 R13 #-180
+LABEL_87:
+LABEL_88:
+	BAL LABEL_75
+LABEL_77:
+LABEL_78:
+	MOVI R1 #1
+	STR R1 R13 #-288
+	LDR R3 R13 #-288
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+	MOVI R1 #0
+	STR R1 R13 #-292
+	LDR R3 R13 #-292
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+
+print_hdmi:
+LABEL_5:
+	STR R15 R14 #-20
+	STR R13 R14 #-24
+	MOV R13 R14
+	ADDI R14 R13 #-24
+
+	MOVH R7 #65532
+	MULI R5 R5 #320
+	ADD R7 R7 R5
+	ADD R7 R7 R4
+
+	STR R6 R7 #0
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-24
+	LDR R15 R14 #-20
+	JMP R15
+
+
+palette_changer:
+LABEL_6:
+	STR R15 R14 #-16
+	STR R13 R14 #-20
+	MOV R13 R14
+	ADDI R14 R13 #-24
+
+	MOVI R7 #-1024
+	MULI R4 R4 #4
+	ADD R7 R7 R4
+
+	STR R5 R7 #0
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-20
+	LDR R15 R14 #-16
+	JMP R15
+
+atoui:
+LABEL_7:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-316
+	MOVI R1 #0
+	STR R1 R13 #-324
+	LDR R3 R13 #-324
+	MOV R1 R3
+	STR R1 R13 #-320
+	MOVI R1 #0
+	STR R1 R13 #-332
+	LDR R3 R13 #-332
+	MOV R1 R3
+	STR R1 R13 #-328
+LABEL_65:
+	MOVI R1 #1
+	STR R1 R13 #-336
+	MOVI R1 #5
+	STR R1 R13 #-340
+	LDR R2 R13 #-328
+	LDR R3 R13 #-340
+	CMPS R2 R3
+	BLT LABEL_74
+	MOVI R1 #0
+	STR R1 R13 #-336
+LABEL_74:
+	LDR R2 R13 #-336
+	CMPIS R2 #0
+	BEQ LABEL_67
+	MOVI R1 #0
+	STR R1 R13 #-378
+	MOVI R1 #1
+	STR R1 R13 #-353
+	LDR R2 R13 #-328
+	MULI R1 R2 #1
+	STR R1 R13 #-344
+	LDR R2 R13 #-316
+	LDR R3 R13 #-344
+	ADD R1 R2 R3
+	STR R1 R13 #-124
+	LDR R2 R13 #-124
+	LDRSB R1 R2 #0
+	STRB R1 R13 #-345
+	LDRSB R3 R13 #-345
+	MOV R1 R3
+	STR R1 R13 #-349
+	MOVI R1 #48
+	STR R1 R13 #-357
+	LDR R2 R13 #-349
+	LDR R3 R13 #-357
+	CMPS R2 R3
+	BGE LABEL_69
+	MOVI R1 #0
+	STR R1 R13 #-353
+LABEL_69:
+	LDR R2 R13 #-353
+	CMPIS R2 #0
+	BEQ LABEL_71
+	MOVI R1 #1
+	STR R1 R13 #-370
+	LDR R2 R13 #-328
+	MULI R1 R2 #1
+	STR R1 R13 #-361
+	LDR R2 R13 #-316
+	LDR R3 R13 #-361
+	ADD R1 R2 R3
+	STR R1 R13 #-128
+	LDR R2 R13 #-128
+	LDRSB R1 R2 #0
+	STRB R1 R13 #-362
+	LDRSB R3 R13 #-362
+	MOV R1 R3
+	STR R1 R13 #-366
+	MOVI R1 #57
+	STR R1 R13 #-374
+	LDR R2 R13 #-366
+	LDR R3 R13 #-374
+	CMPS R2 R3
+	BLE LABEL_70
+	MOVI R1 #0
+	STR R1 R13 #-370
+LABEL_70:
+	LDR R2 R13 #-370
+	CMPIS R2 #0
+	BEQ LABEL_71
+	MOVI R1 #1
+	STR R1 R13 #-378
+LABEL_71:
+	LDR R2 R13 #-378
+	CMPIS R2 #0
+	BEQ LABEL_72
+	MOVI R1 #10
+	STR R1 R13 #-386
+	LDR R2 R13 #-320
+	LDR R3 R13 #-386
+	MUL R1 R2 R3
+	STR R1 R13 #-382
+	LDR R2 R13 #-328
+	MULI R1 R2 #1
+	STR R1 R13 #-390
+	LDR R2 R13 #-316
+	LDR R3 R13 #-390
+	ADD R1 R2 R3
+	STR R1 R13 #-132
+	LDR R2 R13 #-132
+	LDRSB R1 R2 #0
+	STRB R1 R13 #-391
+	LDRSB R3 R13 #-391
+	MOV R1 R3
+	STR R1 R13 #-395
+	MOVI R1 #48
+	STR R1 R13 #-403
+	LDR R2 R13 #-395
+	LDR R3 R13 #-403
+	SUB R1 R2 R3
+	STR R1 R13 #-399
+	LDR R2 R13 #-382
+	LDR R3 R13 #-399
+	ADD R1 R2 R3
+	STR R1 R13 #-407
+	LDR R3 R13 #-407
+	MOV R1 R3
+	STR R1 R13 #-320
+	BAL LABEL_73
+LABEL_72:
+	BAL LABEL_68
+LABEL_73:
+LABEL_66:
+	LDR R3 R13 #-328
+	MOV R1 R3
+	STR R1 R13 #-411
+	LDR R2 R13 #-328
+	ADDI R1 R2 #1
+	STR R1 R13 #-328
+	BAL LABEL_65
+LABEL_67:
+LABEL_68:
+	LDR R3 R13 #-320
+	MOV R1 R3
+	STR R1 R13 #-415
+	LDR R3 R13 #-415
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+	MOVI R1 #0
+	STR R1 R13 #-423
+	LDR R3 R13 #-423
+	MOV R1 R3
+	STR R1 R13 #-419
+	LDR R3 R13 #-419
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+
+draw_vline:
+LABEL_8:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-439
+	MOV R1 R5
+	STR R1 R13 #-435
+	MOV R1 R6
+	STR R1 R13 #-431
+	LDR R1 R13 #0
+	STR R1 R13 #-427
+	LDR R3 R13 #-435
+	MOV R1 R3
+	STR R1 R13 #-443
+LABEL_60:
+	MOVI R1 #1
+	STR R1 R13 #-447
+	LDR R2 R13 #-443
+	LDR R3 R13 #-431
+	CMPS R2 R3
+	BLT LABEL_64
+	MOVI R1 #0
+	STR R1 R13 #-447
+LABEL_64:
+	LDR R2 R13 #-447
+	CMPIS R2 #0
+	BEQ LABEL_62
+	LDR R3 R13 #-439
+	MOV R4 R3
+	LDR R3 R13 #-443
+	MOV R5 R3
+	LDR R3 R13 #-427
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_61:
+	LDR R3 R13 #-443
+	MOV R1 R3
+	STR R1 R13 #-451
+	LDR R2 R13 #-443
+	ADDI R1 R2 #1
+	STR R1 R13 #-443
+	BAL LABEL_60
+LABEL_62:
+LABEL_63:
+	MOV R0 R0
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+draw_hline:
+LABEL_9:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-467
+	MOV R1 R5
+	STR R1 R13 #-463
+	MOV R1 R6
+	STR R1 R13 #-459
+	LDR R1 R13 #0
+	STR R1 R13 #-455
+	LDR R3 R13 #-463
+	MOV R1 R3
+	STR R1 R13 #-471
+LABEL_55:
+	MOVI R1 #1
+	STR R1 R13 #-475
+	LDR R2 R13 #-471
+	LDR R3 R13 #-459
+	CMPS R2 R3
+	BLT LABEL_59
+	MOVI R1 #0
+	STR R1 R13 #-475
+LABEL_59:
+	LDR R2 R13 #-475
+	CMPIS R2 #0
+	BEQ LABEL_57
+	LDR R3 R13 #-471
+	MOV R4 R3
+	LDR R3 R13 #-467
+	MOV R5 R3
+	LDR R3 R13 #-455
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_56:
+	LDR R3 R13 #-471
+	MOV R1 R3
+	STR R1 R13 #-479
+	LDR R2 R13 #-471
+	ADDI R1 R2 #1
+	STR R1 R13 #-471
+	BAL LABEL_55
+LABEL_57:
+LABEL_58:
+	MOV R0 R0
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+draw_rect:
+LABEL_10:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-499
+	MOV R1 R5
+	STR R1 R13 #-495
+	MOV R1 R6
+	STR R1 R13 #-491
+	LDR R1 R13 #0
+	STR R1 R13 #-487
+	LDR R1 R13 #4
+	STR R1 R13 #-483
+	LDR R2 R13 #-499
+	LDR R3 R13 #-491
+	ADD R1 R2 R3
+	STR R1 R13 #-503
+	LDR R3 R13 #-503
+	MOV R1 R3
+	STR R1 R13 #-507
+	LDR R2 R13 #-495
+	LDR R3 R13 #-487
+	ADD R1 R2 R3
+	STR R1 R13 #-511
+	LDR R3 R13 #-511
+	MOV R1 R3
+	STR R1 R13 #-515
+	MOVI R1 #0
+	STR R1 R13 #-523
+	LDR R3 R13 #-523
+	MOV R1 R3
+	STR R1 R13 #-519
+LABEL_35:
+	MOVI R1 #1
+	STR R1 R13 #-527
+	LDR R2 R13 #-519
+	LDR R3 R13 #-487
+	CMPS R2 R3
+	BLT LABEL_39
+	MOVI R1 #0
+	STR R1 R13 #-527
+LABEL_39:
+	LDR R2 R13 #-527
+	CMPIS R2 #0
+	BEQ LABEL_37
+	LDR R2 R13 #-519
+	LDR R3 R13 #-495
+	ADD R1 R2 R3
+	STR R1 R13 #-531
+	LDR R3 R13 #-499
+	MOV R4 R3
+	LDR R3 R13 #-531
+	MOV R5 R3
+	LDR R3 R13 #-483
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_36:
+	LDR R3 R13 #-519
+	MOV R1 R3
+	STR R1 R13 #-535
+	LDR R2 R13 #-519
+	ADDI R1 R2 #1
+	STR R1 R13 #-519
+	BAL LABEL_35
+LABEL_37:
+LABEL_38:
+	MOVI R1 #0
+	STR R1 R13 #-543
+	LDR R3 R13 #-543
+	MOV R1 R3
+	STR R1 R13 #-539
+LABEL_40:
+	MOVI R1 #1
+	STR R1 R13 #-547
+	LDR R2 R13 #-539
+	LDR R3 R13 #-487
+	CMPS R2 R3
+	BLT LABEL_44
+	MOVI R1 #0
+	STR R1 R13 #-547
+LABEL_44:
+	LDR R2 R13 #-547
+	CMPIS R2 #0
+	BEQ LABEL_42
+	LDR R2 R13 #-539
+	LDR R3 R13 #-495
+	ADD R1 R2 R3
+	STR R1 R13 #-551
+	LDR R3 R13 #-507
+	MOV R4 R3
+	LDR R3 R13 #-551
+	MOV R5 R3
+	LDR R3 R13 #-483
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_41:
+	LDR R3 R13 #-539
+	MOV R1 R3
+	STR R1 R13 #-555
+	LDR R2 R13 #-539
+	ADDI R1 R2 #1
+	STR R1 R13 #-539
+	BAL LABEL_40
+LABEL_42:
+LABEL_43:
+	MOVI R1 #0
+	STR R1 R13 #-563
+	LDR R3 R13 #-563
+	MOV R1 R3
+	STR R1 R13 #-559
+LABEL_45:
+	MOVI R1 #1
+	STR R1 R13 #-567
+	LDR R2 R13 #-559
+	LDR R3 R13 #-491
+	CMPS R2 R3
+	BLT LABEL_49
+	MOVI R1 #0
+	STR R1 R13 #-567
+LABEL_49:
+	LDR R2 R13 #-567
+	CMPIS R2 #0
+	BEQ LABEL_47
+	LDR R2 R13 #-559
+	LDR R3 R13 #-499
+	ADD R1 R2 R3
+	STR R1 R13 #-571
+	LDR R3 R13 #-571
+	MOV R4 R3
+	LDR R3 R13 #-495
+	MOV R5 R3
+	LDR R3 R13 #-483
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_46:
+	LDR R3 R13 #-559
+	MOV R1 R3
+	STR R1 R13 #-575
+	LDR R2 R13 #-559
+	ADDI R1 R2 #1
+	STR R1 R13 #-559
+	BAL LABEL_45
+LABEL_47:
+LABEL_48:
+	MOVI R1 #0
+	STR R1 R13 #-583
+	LDR R3 R13 #-583
+	MOV R1 R3
+	STR R1 R13 #-579
+LABEL_50:
+	MOVI R1 #1
+	STR R1 R13 #-587
+	LDR R2 R13 #-579
+	LDR R3 R13 #-491
+	CMPS R2 R3
+	BLT LABEL_54
+	MOVI R1 #0
+	STR R1 R13 #-587
+LABEL_54:
+	LDR R2 R13 #-587
+	CMPIS R2 #0
+	BEQ LABEL_52
+	LDR R2 R13 #-579
+	LDR R3 R13 #-499
+	ADD R1 R2 R3
+	STR R1 R13 #-591
+	LDR R3 R13 #-591
+	MOV R4 R3
+	LDR R3 R13 #-515
+	MOV R5 R3
+	LDR R3 R13 #-483
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_51:
+	LDR R3 R13 #-579
+	MOV R1 R3
+	STR R1 R13 #-595
+	LDR R2 R13 #-579
+	ADDI R1 R2 #1
+	STR R1 R13 #-579
+	BAL LABEL_50
+LABEL_52:
+LABEL_53:
+	MOV R0 R0
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+fill_rect:
+LABEL_11:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+	MOV R1 R4
+	STR R1 R13 #-615
+	MOV R1 R5
+	STR R1 R13 #-611
+	MOV R1 R6
+	STR R1 R13 #-607
+	LDR R1 R13 #0
+	STR R1 R13 #-603
+	LDR R1 R13 #4
+	STR R1 R13 #-599
+	MOVI R1 #0
+	STR R1 R13 #-623
+	LDR R3 R13 #-623
+	MOV R1 R3
+	STR R1 R13 #-619
+LABEL_25:
+	MOVI R1 #1
+	STR R1 R13 #-627
+	LDR R2 R13 #-619
+	LDR R3 R13 #-607
+	CMPS R2 R3
+	BLT LABEL_34
+	MOVI R1 #0
+	STR R1 R13 #-627
+LABEL_34:
+	LDR R2 R13 #-627
+	CMPIS R2 #0
+	BEQ LABEL_27
+	MOVI R1 #0
+	STR R1 R13 #-635
+	LDR R3 R13 #-635
+	MOV R1 R3
+	STR R1 R13 #-631
+LABEL_29:
+	MOVI R1 #1
+	STR R1 R13 #-639
+	LDR R2 R13 #-631
+	LDR R3 R13 #-603
+	CMPS R2 R3
+	BLT LABEL_33
+	MOVI R1 #0
+	STR R1 R13 #-639
+LABEL_33:
+	LDR R2 R13 #-639
+	CMPIS R2 #0
+	BEQ LABEL_31
+	LDR R2 R13 #-615
+	LDR R3 R13 #-619
+	ADD R1 R2 R3
+	STR R1 R13 #-643
+	LDR R2 R13 #-611
+	LDR R3 R13 #-631
+	ADD R1 R2 R3
+	STR R1 R13 #-647
+	LDR R3 R13 #-643
+	MOV R4 R3
+	LDR R3 R13 #-647
+	MOV R5 R3
+	LDR R3 R13 #-599
+	MOV R6 R3
+	JMPL R15 LABEL_5
+LABEL_30:
+	LDR R3 R13 #-631
+	MOV R1 R3
+	STR R1 R13 #-651
+	LDR R2 R13 #-631
+	ADDI R1 R2 #1
+	STR R1 R13 #-631
+	BAL LABEL_29
+LABEL_31:
+LABEL_32:
+LABEL_26:
+	LDR R3 R13 #-619
+	MOV R1 R3
+	STR R1 R13 #-655
+	LDR R2 R13 #-619
+	ADDI R1 R2 #1
+	STR R1 R13 #-619
+	BAL LABEL_25
+LABEL_27:
+LABEL_28:
+	MOV R0 R0
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+main:
+LABEL_12:
+	STR R15 R14 #-2291
+	STR R13 R14 #-2295
+	MOV R13 R14
+	ADDI R14 R13 #-2296
+LABEL_20:
+LABEL_21:
+	MOVI R1 #1
+	STR R1 R13 #-2283
+	LDR R2 R13 #-2283
+	CMPIS R2 #0
+	BEQ LABEL_22
+	MOVI R1 DATA_ID_55
+	STR R1 R13 #-659
+	LDR R3 R13 #-659
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-663
+	MOVI R1 DATA_ID_56
+	STR R1 R13 #-667
+	LDR R3 R13 #-667
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-671
+	MOVI R1 DATA_ID_57
+	STR R1 R13 #-675
+	LDR R3 R13 #-675
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-679
+	MOVI R1 DATA_ID_58
+	STR R1 R13 #-683
+	LDR R3 R13 #-683
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-687
+	MOVI R1 DATA_ID_59
+	STR R1 R13 #-691
+	LDR R3 R13 #-691
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-695
+	MOVI R1 DATA_ID_60
+	STR R1 R13 #-699
+	LDR R3 R13 #-699
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-703
+	ADDI R1 R13 #-5
+	STR R1 R13 #-707
+	LDR R3 R13 #-707
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-711
+	ADDI R1 R13 #-5
+	STR R1 R13 #-715
+	LDR R3 R13 #-715
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-719
+	LDR R3 R13 #-719
+	MOV R1 R3
+	STR R1 R13 #-723
+	LDR R3 R13 #-723
+	MOV R1 R3
+	STR R1 R13 #-727
+	LDR R2 R13 #-727
+	CMPIS R2 #1
+	BEQ LABEL_13
+	LDR R2 R13 #-727
+	CMPIS R2 #2
+	BEQ LABEL_14
+	LDR R2 R13 #-727
+	CMPIS R2 #3
+	BEQ LABEL_15
+	LDR R2 R13 #-727
+	CMPIS R2 #4
+	BEQ LABEL_16
+	LDR R2 R13 #-727
+	CMPIS R2 #5
+	BEQ LABEL_17
+	LDR R2 R13 #-727
+	CMPIS R2 #6
+	BEQ LABEL_18
+	BAL LABEL_24
+LABEL_13:
+	MOVI R1 DATA_ID_67
+	STR R1 R13 #-731
+	LDR R3 R13 #-731
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-735
+	ADDI R1 R13 #-10
+	STR R1 R13 #-739
+	LDR R3 R13 #-739
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-743
+	ADDI R1 R13 #-10
+	STR R1 R13 #-747
+	LDR R3 R13 #-747
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-751
+	LDR R3 R13 #-751
+	MOV R1 R3
+	STR R1 R13 #-755
+	LDR R3 R13 #-755
+	MOV R1 R3
+	STR R1 R13 #-759
+	ADDI R1 R13 #-10
+	STR R1 R13 #-763
+	LDR R3 R13 #-763
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-767
+	MOVI R1 DATA_ID_68
+	STR R1 R13 #-771
+	LDR R3 R13 #-771
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-775
+	MOVI R1 DATA_ID_69
+	STR R1 R13 #-779
+	LDR R3 R13 #-779
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-783
+	ADDI R1 R13 #-15
+	STR R1 R13 #-787
+	LDR R3 R13 #-787
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-791
+	ADDI R1 R13 #-15
+	STR R1 R13 #-795
+	LDR R3 R13 #-795
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-799
+	LDR R3 R13 #-799
+	MOV R1 R3
+	STR R1 R13 #-803
+	LDR R3 R13 #-803
+	MOV R1 R3
+	STR R1 R13 #-807
+	ADDI R1 R13 #-15
+	STR R1 R13 #-811
+	LDR R3 R13 #-811
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-815
+	MOVI R1 DATA_ID_70
+	STR R1 R13 #-819
+	LDR R3 R13 #-819
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-823
+	MOVI R1 DATA_ID_71
+	STR R1 R13 #-827
+	LDR R3 R13 #-827
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-831
+	ADDI R1 R13 #-20
+	STR R1 R13 #-835
+	LDR R3 R13 #-835
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-839
+	ADDI R1 R13 #-20
+	STR R1 R13 #-843
+	LDR R3 R13 #-843
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-847
+	LDR R3 R13 #-847
+	MOV R1 R3
+	STR R1 R13 #-851
+	LDR R3 R13 #-851
+	MOV R1 R3
+	STR R1 R13 #-855
+	ADDI R1 R13 #-20
+	STR R1 R13 #-859
+	LDR R3 R13 #-859
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-863
+	MOVI R1 DATA_ID_72
+	STR R1 R13 #-867
+	LDR R3 R13 #-867
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-871
+	LDR R3 R13 #-759
+	MOV R4 R3
+	LDR R3 R13 #-807
+	MOV R5 R3
+	LDR R3 R13 #-855
+	MOV R6 R3
+	JMPL R15 LABEL_5
+	MOVI R1 DATA_ID_73
+	STR R1 R13 #-875
+	LDR R3 R13 #-875
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-879
+	ADDI R1 R13 #-10
+	STR R1 R13 #-883
+	LDR R3 R13 #-883
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-887
+	MOVI R1 DATA_ID_74
+	STR R1 R13 #-891
+	LDR R3 R13 #-891
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-895
+	ADDI R1 R13 #-15
+	STR R1 R13 #-899
+	LDR R3 R13 #-899
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-903
+	MOVI R1 DATA_ID_75
+	STR R1 R13 #-907
+	LDR R3 R13 #-907
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-911
+	ADDI R1 R13 #-20
+	STR R1 R13 #-915
+	LDR R3 R13 #-915
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-919
+	MOVI R1 DATA_ID_76
+	STR R1 R13 #-923
+	LDR R3 R13 #-923
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-927
+	BAL LABEL_24
+LABEL_14:
+	MOVI R1 DATA_ID_81
+	STR R1 R13 #-931
+	LDR R3 R13 #-931
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-935
+	ADDI R1 R13 #-25
+	STR R1 R13 #-939
+	LDR R3 R13 #-939
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-943
+	ADDI R1 R13 #-25
+	STR R1 R13 #-947
+	LDR R3 R13 #-947
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-951
+	LDR R3 R13 #-951
+	MOV R1 R3
+	STR R1 R13 #-955
+	LDR R3 R13 #-955
+	MOV R1 R3
+	STR R1 R13 #-959
+	ADDI R1 R13 #-25
+	STR R1 R13 #-963
+	LDR R3 R13 #-963
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-967
+	MOVI R1 DATA_ID_82
+	STR R1 R13 #-971
+	LDR R3 R13 #-971
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-975
+	MOVI R1 DATA_ID_83
+	STR R1 R13 #-979
+	LDR R3 R13 #-979
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-983
+	ADDI R1 R13 #-30
+	STR R1 R13 #-987
+	LDR R3 R13 #-987
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-991
+	ADDI R1 R13 #-30
+	STR R1 R13 #-995
+	LDR R3 R13 #-995
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-999
+	LDR R3 R13 #-999
+	MOV R1 R3
+	STR R1 R13 #-1003
+	LDR R3 R13 #-1003
+	MOV R1 R3
+	STR R1 R13 #-1007
+	ADDI R1 R13 #-30
+	STR R1 R13 #-1011
+	LDR R3 R13 #-1011
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1015
+	MOVI R1 DATA_ID_84
+	STR R1 R13 #-1019
+	LDR R3 R13 #-1019
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1023
+	LDR R3 R13 #-959
+	MOV R4 R3
+	LDR R3 R13 #-1007
+	MOV R5 R3
+	JMPL R15 LABEL_6
+	MOVI R1 DATA_ID_85
+	STR R1 R13 #-1027
+	LDR R3 R13 #-1027
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1031
+	ADDI R1 R13 #-25
+	STR R1 R13 #-1035
+	LDR R3 R13 #-1035
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1039
+	MOVI R1 DATA_ID_86
+	STR R1 R13 #-1043
+	LDR R3 R13 #-1043
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1047
+	ADDI R1 R13 #-30
+	STR R1 R13 #-1051
+	LDR R3 R13 #-1051
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1055
+	MOVI R1 DATA_ID_87
+	STR R1 R13 #-1059
+	LDR R3 R13 #-1059
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1063
+	BAL LABEL_24
+LABEL_15:
+	MOVI R1 DATA_ID_96
+	STR R1 R13 #-1067
+	LDR R3 R13 #-1067
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1071
+	ADDI R1 R13 #-35
+	STR R1 R13 #-1075
+	LDR R3 R13 #-1075
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1079
+	ADDI R1 R13 #-35
+	STR R1 R13 #-1083
+	LDR R3 R13 #-1083
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1087
+	LDR R3 R13 #-1087
+	MOV R1 R3
+	STR R1 R13 #-1091
+	LDR R3 R13 #-1091
+	MOV R1 R3
+	STR R1 R13 #-1095
+	ADDI R1 R13 #-35
+	STR R1 R13 #-1099
+	LDR R3 R13 #-1099
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1103
+	MOVI R1 DATA_ID_97
+	STR R1 R13 #-1107
+	LDR R3 R13 #-1107
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1111
+	MOVI R1 DATA_ID_98
+	STR R1 R13 #-1115
+	LDR R3 R13 #-1115
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1119
+	ADDI R1 R13 #-40
+	STR R1 R13 #-1123
+	LDR R3 R13 #-1123
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1127
+	ADDI R1 R13 #-40
+	STR R1 R13 #-1131
+	LDR R3 R13 #-1131
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1135
+	LDR R3 R13 #-1135
+	MOV R1 R3
+	STR R1 R13 #-1139
+	LDR R3 R13 #-1139
+	MOV R1 R3
+	STR R1 R13 #-1143
+	ADDI R1 R13 #-40
+	STR R1 R13 #-1147
+	LDR R3 R13 #-1147
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1151
+	MOVI R1 DATA_ID_99
+	STR R1 R13 #-1155
+	LDR R3 R13 #-1155
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1159
+	MOVI R1 DATA_ID_100
+	STR R1 R13 #-1163
+	LDR R3 R13 #-1163
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1167
+	ADDI R1 R13 #-45
+	STR R1 R13 #-1171
+	LDR R3 R13 #-1171
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1175
+	ADDI R1 R13 #-45
+	STR R1 R13 #-1179
+	LDR R3 R13 #-1179
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1183
+	LDR R3 R13 #-1183
+	MOV R1 R3
+	STR R1 R13 #-1187
+	LDR R3 R13 #-1187
+	MOV R1 R3
+	STR R1 R13 #-1191
+	ADDI R1 R13 #-45
+	STR R1 R13 #-1195
+	LDR R3 R13 #-1195
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1199
+	MOVI R1 DATA_ID_101
+	STR R1 R13 #-1203
+	LDR R3 R13 #-1203
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1207
+	MOVI R1 DATA_ID_102
+	STR R1 R13 #-1211
+	LDR R3 R13 #-1211
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1215
+	ADDI R1 R13 #-50
+	STR R1 R13 #-1219
+	LDR R3 R13 #-1219
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1223
+	ADDI R1 R13 #-50
+	STR R1 R13 #-1227
+	LDR R3 R13 #-1227
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1231
+	LDR R3 R13 #-1231
+	MOV R1 R3
+	STR R1 R13 #-1235
+	LDR R3 R13 #-1235
+	MOV R1 R3
+	STR R1 R13 #-1239
+	ADDI R1 R13 #-50
+	STR R1 R13 #-1243
+	LDR R3 R13 #-1243
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1247
+	MOVI R1 DATA_ID_103
+	STR R1 R13 #-1251
+	LDR R3 R13 #-1251
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1255
+	ADDI R14 R14 #-8
+	LDR R3 R13 #-1095
+	MOV R4 R3
+	LDR R3 R13 #-1143
+	MOV R5 R3
+	LDR R3 R13 #-1191
+	MOV R6 R3
+	LDR R1 R13 #-1239
+	STR R1 R14 #0
+	JMPL R15 LABEL_8
+	SUBI R14 R14 #-8
+	MOVI R1 DATA_ID_104
+	STR R1 R13 #-1259
+	LDR R3 R13 #-1259
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1263
+	ADDI R1 R13 #-35
+	STR R1 R13 #-1267
+	LDR R3 R13 #-1267
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1271
+	MOVI R1 DATA_ID_105
+	STR R1 R13 #-1275
+	LDR R3 R13 #-1275
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1279
+	ADDI R1 R13 #-40
+	STR R1 R13 #-1283
+	LDR R3 R13 #-1283
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1287
+	MOVI R1 DATA_ID_106
+	STR R1 R13 #-1291
+	LDR R3 R13 #-1291
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1295
+	ADDI R1 R13 #-35
+	STR R1 R13 #-1299
+	LDR R3 R13 #-1299
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1303
+	MOVI R1 DATA_ID_107
+	STR R1 R13 #-1307
+	LDR R3 R13 #-1307
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1311
+	ADDI R1 R13 #-45
+	STR R1 R13 #-1315
+	LDR R3 R13 #-1315
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1319
+	MOVI R1 DATA_ID_108
+	STR R1 R13 #-1323
+	LDR R3 R13 #-1323
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1327
+	ADDI R1 R13 #-50
+	STR R1 R13 #-1331
+	LDR R3 R13 #-1331
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1335
+	MOVI R1 DATA_ID_109
+	STR R1 R13 #-1339
+	LDR R3 R13 #-1339
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1343
+	BAL LABEL_24
+LABEL_16:
+	MOVI R1 DATA_ID_118
+	STR R1 R13 #-1347
+	LDR R3 R13 #-1347
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1351
+	ADDI R1 R13 #-55
+	STR R1 R13 #-1355
+	LDR R3 R13 #-1355
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1359
+	ADDI R1 R13 #-55
+	STR R1 R13 #-1363
+	LDR R3 R13 #-1363
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1367
+	LDR R3 R13 #-1367
+	MOV R1 R3
+	STR R1 R13 #-1371
+	LDR R3 R13 #-1371
+	MOV R1 R3
+	STR R1 R13 #-1375
+	ADDI R1 R13 #-55
+	STR R1 R13 #-1379
+	LDR R3 R13 #-1379
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1383
+	MOVI R1 DATA_ID_119
+	STR R1 R13 #-1387
+	LDR R3 R13 #-1387
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1391
+	MOVI R1 DATA_ID_120
+	STR R1 R13 #-1395
+	LDR R3 R13 #-1395
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1399
+	ADDI R1 R13 #-60
+	STR R1 R13 #-1403
+	LDR R3 R13 #-1403
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1407
+	ADDI R1 R13 #-60
+	STR R1 R13 #-1411
+	LDR R3 R13 #-1411
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1415
+	LDR R3 R13 #-1415
+	MOV R1 R3
+	STR R1 R13 #-1419
+	LDR R3 R13 #-1419
+	MOV R1 R3
+	STR R1 R13 #-1423
+	ADDI R1 R13 #-60
+	STR R1 R13 #-1427
+	LDR R3 R13 #-1427
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1431
+	MOVI R1 DATA_ID_121
+	STR R1 R13 #-1435
+	LDR R3 R13 #-1435
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1439
+	MOVI R1 DATA_ID_122
+	STR R1 R13 #-1443
+	LDR R3 R13 #-1443
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1447
+	ADDI R1 R13 #-65
+	STR R1 R13 #-1451
+	LDR R3 R13 #-1451
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1455
+	ADDI R1 R13 #-65
+	STR R1 R13 #-1459
+	LDR R3 R13 #-1459
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1463
+	LDR R3 R13 #-1463
+	MOV R1 R3
+	STR R1 R13 #-1467
+	LDR R3 R13 #-1467
+	MOV R1 R3
+	STR R1 R13 #-1471
+	ADDI R1 R13 #-65
+	STR R1 R13 #-1475
+	LDR R3 R13 #-1475
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1479
+	MOVI R1 DATA_ID_123
+	STR R1 R13 #-1483
+	LDR R3 R13 #-1483
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1487
+	MOVI R1 DATA_ID_124
+	STR R1 R13 #-1491
+	LDR R3 R13 #-1491
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1495
+	ADDI R1 R13 #-70
+	STR R1 R13 #-1499
+	LDR R3 R13 #-1499
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1503
+	ADDI R1 R13 #-70
+	STR R1 R13 #-1507
+	LDR R3 R13 #-1507
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1511
+	LDR R3 R13 #-1511
+	MOV R1 R3
+	STR R1 R13 #-1515
+	LDR R3 R13 #-1515
+	MOV R1 R3
+	STR R1 R13 #-1519
+	ADDI R1 R13 #-70
+	STR R1 R13 #-1523
+	LDR R3 R13 #-1523
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1527
+	MOVI R1 DATA_ID_125
+	STR R1 R13 #-1531
+	LDR R3 R13 #-1531
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1535
+	ADDI R14 R14 #-8
+	LDR R3 R13 #-1375
+	MOV R4 R3
+	LDR R3 R13 #-1423
+	MOV R5 R3
+	LDR R3 R13 #-1471
+	MOV R6 R3
+	LDR R1 R13 #-1519
+	STR R1 R14 #0
+	JMPL R15 LABEL_9
+	SUBI R14 R14 #-8
+	MOVI R1 DATA_ID_126
+	STR R1 R13 #-1539
+	LDR R3 R13 #-1539
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1543
+	ADDI R1 R13 #-60
+	STR R1 R13 #-1547
+	LDR R3 R13 #-1547
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1551
+	MOVI R1 DATA_ID_127
+	STR R1 R13 #-1555
+	LDR R3 R13 #-1555
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1559
+	ADDI R1 R13 #-55
+	STR R1 R13 #-1563
+	LDR R3 R13 #-1563
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1567
+	MOVI R1 DATA_ID_128
+	STR R1 R13 #-1571
+	LDR R3 R13 #-1571
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1575
+	ADDI R1 R13 #-65
+	STR R1 R13 #-1579
+	LDR R3 R13 #-1579
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1583
+	MOVI R1 DATA_ID_129
+	STR R1 R13 #-1587
+	LDR R3 R13 #-1587
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1591
+	ADDI R1 R13 #-55
+	STR R1 R13 #-1595
+	LDR R3 R13 #-1595
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1599
+	MOVI R1 DATA_ID_130
+	STR R1 R13 #-1603
+	LDR R3 R13 #-1603
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1607
+	ADDI R1 R13 #-70
+	STR R1 R13 #-1611
+	LDR R3 R13 #-1611
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1615
+	MOVI R1 DATA_ID_131
+	STR R1 R13 #-1619
+	LDR R3 R13 #-1619
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1623
+	BAL LABEL_24
+LABEL_17:
+	MOVI R1 DATA_ID_142
+	STR R1 R13 #-1627
+	LDR R3 R13 #-1627
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1631
+	ADDI R1 R13 #-75
+	STR R1 R13 #-1635
+	LDR R3 R13 #-1635
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1639
+	ADDI R1 R13 #-75
+	STR R1 R13 #-1643
+	LDR R3 R13 #-1643
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1647
+	LDR R3 R13 #-1647
+	MOV R1 R3
+	STR R1 R13 #-1651
+	LDR R3 R13 #-1651
+	MOV R1 R3
+	STR R1 R13 #-1655
+	ADDI R1 R13 #-75
+	STR R1 R13 #-1659
+	LDR R3 R13 #-1659
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1663
+	MOVI R1 DATA_ID_143
+	STR R1 R13 #-1667
+	LDR R3 R13 #-1667
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1671
+	MOVI R1 DATA_ID_144
+	STR R1 R13 #-1675
+	LDR R3 R13 #-1675
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1679
+	ADDI R1 R13 #-80
+	STR R1 R13 #-1683
+	LDR R3 R13 #-1683
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1687
+	ADDI R1 R13 #-80
+	STR R1 R13 #-1691
+	LDR R3 R13 #-1691
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1695
+	LDR R3 R13 #-1695
+	MOV R1 R3
+	STR R1 R13 #-1699
+	LDR R3 R13 #-1699
+	MOV R1 R3
+	STR R1 R13 #-1703
+	ADDI R1 R13 #-80
+	STR R1 R13 #-1707
+	LDR R3 R13 #-1707
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1711
+	MOVI R1 DATA_ID_145
+	STR R1 R13 #-1715
+	LDR R3 R13 #-1715
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1719
+	MOVI R1 DATA_ID_146
+	STR R1 R13 #-1723
+	LDR R3 R13 #-1723
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1727
+	ADDI R1 R13 #-85
+	STR R1 R13 #-1731
+	LDR R3 R13 #-1731
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1735
+	ADDI R1 R13 #-85
+	STR R1 R13 #-1739
+	LDR R3 R13 #-1739
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1743
+	LDR R3 R13 #-1743
+	MOV R1 R3
+	STR R1 R13 #-1747
+	LDR R3 R13 #-1747
+	MOV R1 R3
+	STR R1 R13 #-1751
+	ADDI R1 R13 #-85
+	STR R1 R13 #-1755
+	LDR R3 R13 #-1755
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1759
+	MOVI R1 DATA_ID_147
+	STR R1 R13 #-1763
+	LDR R3 R13 #-1763
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1767
+	MOVI R1 DATA_ID_148
+	STR R1 R13 #-1771
+	LDR R3 R13 #-1771
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1775
+	ADDI R1 R13 #-90
+	STR R1 R13 #-1779
+	LDR R3 R13 #-1779
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1783
+	ADDI R1 R13 #-90
+	STR R1 R13 #-1787
+	LDR R3 R13 #-1787
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1791
+	LDR R3 R13 #-1791
+	MOV R1 R3
+	STR R1 R13 #-1795
+	LDR R3 R13 #-1795
+	MOV R1 R3
+	STR R1 R13 #-1799
+	ADDI R1 R13 #-90
+	STR R1 R13 #-1803
+	LDR R3 R13 #-1803
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1807
+	MOVI R1 DATA_ID_149
+	STR R1 R13 #-1811
+	LDR R3 R13 #-1811
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1815
+	MOVI R1 DATA_ID_150
+	STR R1 R13 #-1819
+	LDR R3 R13 #-1819
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1823
+	ADDI R1 R13 #-95
+	STR R1 R13 #-1827
+	LDR R3 R13 #-1827
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1831
+	ADDI R1 R13 #-95
+	STR R1 R13 #-1835
+	LDR R3 R13 #-1835
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1839
+	LDR R3 R13 #-1839
+	MOV R1 R3
+	STR R1 R13 #-1843
+	LDR R3 R13 #-1843
+	MOV R1 R3
+	STR R1 R13 #-1847
+	ADDI R1 R13 #-95
+	STR R1 R13 #-1851
+	LDR R3 R13 #-1851
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1855
+	MOVI R1 DATA_ID_151
+	STR R1 R13 #-1859
+	LDR R3 R13 #-1859
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1863
+	ADDI R14 R14 #-8
+	LDR R3 R13 #-1655
+	MOV R4 R3
+	LDR R3 R13 #-1703
+	MOV R5 R3
+	LDR R3 R13 #-1751
+	MOV R6 R3
+	LDR R1 R13 #-1799
+	STR R1 R14 #0
+	LDR R1 R13 #-1847
+	STR R1 R14 #4
+	JMPL R15 LABEL_10
+	SUBI R14 R14 #-8
+	MOVI R1 DATA_ID_152
+	STR R1 R13 #-1867
+	LDR R3 R13 #-1867
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1871
+	ADDI R1 R13 #-75
+	STR R1 R13 #-1875
+	LDR R3 R13 #-1875
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1879
+	MOVI R1 DATA_ID_153
+	STR R1 R13 #-1883
+	LDR R3 R13 #-1883
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1887
+	ADDI R1 R13 #-80
+	STR R1 R13 #-1891
+	LDR R3 R13 #-1891
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1895
+	MOVI R1 DATA_ID_154
+	STR R1 R13 #-1899
+	LDR R3 R13 #-1899
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1903
+	ADDI R1 R13 #-85
+	STR R1 R13 #-1907
+	LDR R3 R13 #-1907
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1911
+	MOVI R1 DATA_ID_155
+	STR R1 R13 #-1915
+	LDR R3 R13 #-1915
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1919
+	ADDI R1 R13 #-90
+	STR R1 R13 #-1923
+	LDR R3 R13 #-1923
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1927
+	MOVI R1 DATA_ID_156
+	STR R1 R13 #-1931
+	LDR R3 R13 #-1931
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1935
+	ADDI R1 R13 #-95
+	STR R1 R13 #-1939
+	LDR R3 R13 #-1939
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1943
+	MOVI R1 DATA_ID_157
+	STR R1 R13 #-1947
+	LDR R3 R13 #-1947
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1951
+	BAL LABEL_24
+LABEL_18:
+	MOVI R1 DATA_ID_168
+	STR R1 R13 #-1955
+	LDR R3 R13 #-1955
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1959
+	ADDI R1 R13 #-100
+	STR R1 R13 #-1963
+	LDR R3 R13 #-1963
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-1967
+	ADDI R1 R13 #-100
+	STR R1 R13 #-1971
+	LDR R3 R13 #-1971
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-1975
+	LDR R3 R13 #-1975
+	MOV R1 R3
+	STR R1 R13 #-1979
+	LDR R3 R13 #-1979
+	MOV R1 R3
+	STR R1 R13 #-1983
+	ADDI R1 R13 #-100
+	STR R1 R13 #-1987
+	LDR R3 R13 #-1987
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1991
+	MOVI R1 DATA_ID_169
+	STR R1 R13 #-1995
+	LDR R3 R13 #-1995
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-1999
+	MOVI R1 DATA_ID_170
+	STR R1 R13 #-2003
+	LDR R3 R13 #-2003
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2007
+	ADDI R1 R13 #-105
+	STR R1 R13 #-2011
+	LDR R3 R13 #-2011
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-2015
+	ADDI R1 R13 #-105
+	STR R1 R13 #-2019
+	LDR R3 R13 #-2019
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-2023
+	LDR R3 R13 #-2023
+	MOV R1 R3
+	STR R1 R13 #-2027
+	LDR R3 R13 #-2027
+	MOV R1 R3
+	STR R1 R13 #-2031
+	ADDI R1 R13 #-105
+	STR R1 R13 #-2035
+	LDR R3 R13 #-2035
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2039
+	MOVI R1 DATA_ID_171
+	STR R1 R13 #-2043
+	LDR R3 R13 #-2043
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2047
+	MOVI R1 DATA_ID_172
+	STR R1 R13 #-2051
+	LDR R3 R13 #-2051
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2055
+	ADDI R1 R13 #-110
+	STR R1 R13 #-2059
+	LDR R3 R13 #-2059
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-2063
+	ADDI R1 R13 #-110
+	STR R1 R13 #-2067
+	LDR R3 R13 #-2067
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-2071
+	LDR R3 R13 #-2071
+	MOV R1 R3
+	STR R1 R13 #-2075
+	LDR R3 R13 #-2075
+	MOV R1 R3
+	STR R1 R13 #-2079
+	ADDI R1 R13 #-110
+	STR R1 R13 #-2083
+	LDR R3 R13 #-2083
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2087
+	MOVI R1 DATA_ID_173
+	STR R1 R13 #-2091
+	LDR R3 R13 #-2091
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2095
+	MOVI R1 DATA_ID_174
+	STR R1 R13 #-2099
+	LDR R3 R13 #-2099
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2103
+	ADDI R1 R13 #-115
+	STR R1 R13 #-2107
+	LDR R3 R13 #-2107
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-2111
+	ADDI R1 R13 #-115
+	STR R1 R13 #-2115
+	LDR R3 R13 #-2115
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-2119
+	LDR R3 R13 #-2119
+	MOV R1 R3
+	STR R1 R13 #-2123
+	LDR R3 R13 #-2123
+	MOV R1 R3
+	STR R1 R13 #-2127
+	ADDI R1 R13 #-115
+	STR R1 R13 #-2131
+	LDR R3 R13 #-2131
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2135
+	MOVI R1 DATA_ID_175
+	STR R1 R13 #-2139
+	LDR R3 R13 #-2139
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2143
+	MOVI R1 DATA_ID_176
+	STR R1 R13 #-2147
+	LDR R3 R13 #-2147
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2151
+	ADDI R1 R13 #-120
+	STR R1 R13 #-2155
+	LDR R3 R13 #-2155
+	MOV R4 R3
+	JMPL R15 LABEL_4
+	MOV R1 R0
+	STR R1 R13 #-2159
+	ADDI R1 R13 #-120
+	STR R1 R13 #-2163
+	LDR R3 R13 #-2163
+	MOV R4 R3
+	JMPL R15 LABEL_7
+	MOV R1 R0
+	STR R1 R13 #-2167
+	LDR R3 R13 #-2167
+	MOV R1 R3
+	STR R1 R13 #-2171
+	LDR R3 R13 #-2171
+	MOV R1 R3
+	STR R1 R13 #-2175
+	ADDI R1 R13 #-120
+	STR R1 R13 #-2179
+	LDR R3 R13 #-2179
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2183
+	MOVI R1 DATA_ID_177
+	STR R1 R13 #-2187
+	LDR R3 R13 #-2187
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2191
+	ADDI R14 R14 #-8
+	LDR R3 R13 #-1983
+	MOV R4 R3
+	LDR R3 R13 #-2031
+	MOV R5 R3
+	LDR R3 R13 #-2079
+	MOV R6 R3
+	LDR R1 R13 #-2127
+	STR R1 R14 #0
+	LDR R1 R13 #-2175
+	STR R1 R14 #4
+	JMPL R15 LABEL_11
+	SUBI R14 R14 #-8
+	MOVI R1 DATA_ID_178
+	STR R1 R13 #-2195
+	LDR R3 R13 #-2195
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2199
+	ADDI R1 R13 #-100
+	STR R1 R13 #-2203
+	LDR R3 R13 #-2203
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2207
+	MOVI R1 DATA_ID_179
+	STR R1 R13 #-2211
+	LDR R3 R13 #-2211
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2215
+	ADDI R1 R13 #-105
+	STR R1 R13 #-2219
+	LDR R3 R13 #-2219
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2223
+	MOVI R1 DATA_ID_180
+	STR R1 R13 #-2227
+	LDR R3 R13 #-2227
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2231
+	ADDI R1 R13 #-110
+	STR R1 R13 #-2235
+	LDR R3 R13 #-2235
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2239
+	MOVI R1 DATA_ID_181
+	STR R1 R13 #-2243
+	LDR R3 R13 #-2243
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2247
+	ADDI R1 R13 #-115
+	STR R1 R13 #-2251
+	LDR R3 R13 #-2251
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2255
+	MOVI R1 DATA_ID_182
+	STR R1 R13 #-2259
+	LDR R3 R13 #-2259
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2263
+	ADDI R1 R13 #-120
+	STR R1 R13 #-2267
+	LDR R3 R13 #-2267
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2271
+	MOVI R1 DATA_ID_183
+	STR R1 R13 #-2275
+	LDR R3 R13 #-2275
+	MOV R4 R3
+	JMPL R15 LABEL_3
+	MOV R1 R0
+	STR R1 R13 #-2279
+	BAL LABEL_24
+LABEL_24:
+	BAL LABEL_20
+LABEL_22:
+LABEL_23:
+	MOVI R1 #0
+	STR R1 R13 #-2287
+	LDR R3 R13 #-2287
+	MOV R0 R3
+	MOV R14 R13
+	LDR R13 R14 #-2295
+	LDR R15 R14 #-2291
+	JMP R15
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+CPU_START:
+    MOVI R0 #0
+    MOVI R1 #0
+    MOVI R2 #0
+    MOVI R3 #0
+    MOVI R4 #0
+    MOVI R5 #0
+    MOVI R6 #0
+    MOVI R7 #0
+    MOVI R8 #0
+    MOVI R9 #0
+    MOVI R10 #0
+    MOVI R11 #0
+    MOVI R12 #0
+    MOVI R13 #8192
+    MOVI R14 #8192
+    MOVI R15 #0
+    JMPL R15 main
+    MOVI R10 #253
