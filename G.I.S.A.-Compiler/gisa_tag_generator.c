@@ -266,7 +266,7 @@ Node * tag_symbol(Node * ast){
         Node * tag_arg_start = NULL;
         Node * tag_arg_last = NULL;
 
-        Node * n1 = node_maker(NULL, NULL, TAG_FUNC_CALL, symbol->location.location);
+        Node * n1 = node_maker(NULL, NULL, TAG_FUNC_CALL, symbol->name);
 
         if (ast_arg_node != NULL) {     // 인자가 있는 함수
             tag_arg_start = tag_nt_instr_interpret_load(ast_arg_node, 0, 0);

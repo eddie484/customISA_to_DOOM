@@ -965,8 +965,8 @@ void asm_pass3_prologue_maker(Node * node) {
         p2->brother = p3;
         p3->brother = p4;
         
-        Node * prologue = node_maker(p1, node->son->brother, ASM_PROLOGUE, 0);
-        node->son->brother = prologue;
+        Node * prologue = node_maker(p1, node->son, ASM_PROLOGUE, 0);
+        node->son = prologue;
     }
 
 }

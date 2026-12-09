@@ -729,8 +729,8 @@ int symbol_maker(Node * declr_node) {
         symbol->id = symbol_id_count++;
         symbol->type_tree = get_type_tree_from_func_declr(declr_node, ident_node);    // 이후 확장할 것. 형식도 enum으로 개선하고...
         symbol->size = type_tree_size(symbol->type_tree->son);               // 수정 및 처리가 필요할듯.
-        symbol->location.type = 0;
-        symbol->location.location = 0;
+        symbol->location.type = 1;
+        symbol->location.location = ident_node->token.token_value;
         symbol->is_func = 1;
         symbol->having_body = 0;
         symbol->is_linkage = 1;
