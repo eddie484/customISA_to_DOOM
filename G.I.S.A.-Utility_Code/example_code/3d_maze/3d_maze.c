@@ -1,0 +1,78 @@
+int int_to_fx(int a);
+int divfx(int a, int b);
+int mulfx(int a, int b);
+int fx_to_int(int a);
+int print_hdmi(int a, int b, int c);
+void palette_changer(int index, int color);
+
+
+int width = 320;
+int height = 240;
+
+int color_ground = 1;
+int color_sky = 2;
+int color_wall = 3;
+
+
+void fws_vline_printer(int x, int wall_length, int view) {
+    int wall_half = wall_length / 2;
+    int wall_top = view - wall_half;
+    int wall_bottom =  view + wall_half;
+    
+    for (int y = 0; y < wall_top; y++) {
+        print_hdmi(x, y, color_sky);
+    }
+    
+    for (int y = wall_top; y < wall_bottom; y++) {
+        print_hdmi(x, y, color_wall);
+    }
+    
+    for (int y = wall_bottom; y < height; y++) {
+        print_hdmi(x, y, color_ground);
+    }
+}
+
+
+void main(void) {
+    int x_pos = 0;
+    
+    int d_close = 1;
+    int d_far = 4;
+
+    int x_mid = 160;
+    int y_mid = 120;
+
+    int fx_d_close = int_to_fx(d_close);
+    int fx_d_far = int_to_fx(d_far);
+    int fx_x_mid = int_to_fx(x_mid);
+    int fx_width = int_to_fx(width);
+    int fx_height = int_to_fx(height);
+
+
+    palette_changer(color_ground, 9127187);
+    palette_changer(color_sky, 8900331);
+    palette_changer(color_wall, 16711680);
+
+    while (1) {
+        x_pos++;
+        if (x_pos >= width) x_pos = 0;
+        int fx_x_pos = int_to_fx(x_pos);
+
+        int fx_distance;
+        if (x_pos < x_mid) {
+            fx_distance = divfx(fx_d_far - fx_d_close, fx_x_mid);
+            fx_distance = mulfx(fx_distance, fx_x_pos);
+            fx_distance += fx_d_close;
+        } else if (x_pos > x_mid) {
+            fx_distance = divfx(fx_d_close - fx_d_far, fx_width - fx_x_mid);
+            fx_distance = mulfx(fx_distance, fx_x_pos);
+            fx_distance += fx_d_close - divfx(mulfx(fx_width, fx_d_close - fx_d_far), fx_width - fx_x_mid);
+        } else {
+            fx_distance = fx_d_far;
+        }
+
+        int wall_length = fx_to_int(divfx(fx_height, fx_distance));
+
+        fws_vline_printer(x_pos, wall_length, y_mid);
+    }
+}
