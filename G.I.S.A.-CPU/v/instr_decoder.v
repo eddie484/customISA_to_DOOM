@@ -1,12 +1,12 @@
 `include "defines.v"
 
-(* keep_hierarchy *) module instr_decoder (instr_in, icode_out, aluop_out, imode_out, rmode_out, lkmode_out, setcc_out, signed_out, unary_out, jump_out, branch_out, load_out, mulsel_out, rD_out, rA_out, rB_out, immB_out, cond_out, dmen_out, dmrw_out, dmsize_out, dmsext_out, wben_out);
+(* keep_hierarchy *) module instr_decoder (instr_in, icode_out, aluop_out, imode_out, rmode_out, lkmode_out, setcc_out, signed_out, unary_out, jump_out, branch_out, divfx_out, load_out, mulsel_out, rD_out, rA_out, rB_out, immB_out, cond_out, dmen_out, dmrw_out, dmsize_out, dmsext_out, wben_out);
 
 	input [31:0] instr_in;
 	
 	output [5:0] icode_out;
 	(* keep *) output reg [3:0] aluop_out;
-	(* keep *) output imode_out, rmode_out, lkmode_out, signed_out, unary_out, jump_out, branch_out, load_out;
+	(* keep *) output imode_out, rmode_out, lkmode_out, signed_out, unary_out, jump_out, branch_out, divfx_out, load_out;
 	output setcc_out;
 	(* keep *) output reg [1:0] mulsel_out;
 	output [3:0] rD_out, rA_out, rB_out;
@@ -39,10 +39,11 @@
 	assign rmode_out = ((load || store) && mode_B) || branch;
 	assign lkmode_out = jump && mode_B;
 	assign setcc_out = mode_B;
-	assign signed_out = (icode == `MULH || icode == `MULFX || icode == `DIV || icode == `MOD || icode == `ASR);
+	assign signed_out = (icode == `MULH || icode == `MULFX || icode == `DIV || icode == `MOD || icode == `DIVFX || icode == `ASR);
 	assign unary_out = (icode == `MOV || icode == `MOVH || icode == `NOT) || ((load || store) && mode_A) || (jump && mode_B);
 	assign jump_out = jump;
 	assign branch_out = branch;
+	assign divfx_out = (icode == `DIVFX);
 	assign load_out = load;
 	assign rD_out = instr_in[23:20];
 	assign rA_out = instr_in[19:16];
@@ -87,7 +88,7 @@
 			`MOV, `ADD, `MOVH, `LDR, `LDRB, `LDRSB, `LDRH, `LDRSH, `STR, `STRB, `STRH, `B, `JMP: aluop_out = `add;
 			`SUB, `CMP: aluop_out = `sub;
 			`MUL, `MULH, `MULHU, `MULFX: aluop_out = `mul;
-			`DIV, `DIVU: aluop_out = `div;
+			`DIV, `DIVU, `DIVFX: aluop_out = `div;
 			`MOD, `MODU: aluop_out = `mod;
 			`SHL: aluop_out = `shl;
 			`ASR, `LSR: aluop_out = `shr;
@@ -109,7 +110,7 @@
 		
 		case (icode)
 			`MOV: immB_out = zmode ? immB_u20 : immB_s20;
-			`ADD, `SUB, `CMP, `MUL, `MULH, `MULFX, `DIV, `MOD: immB_out = immB_s16;
+			`ADD, `SUB, `CMP, `MUL, `MULH, `MULFX, `DIV, `MOD, `DIVFX: immB_out = immB_s16;
 			`MOVH: immB_out = lgmode ? immB_h20 : immB_h16;
 			`MULHU, `DIVU, `MODU, `SHL, `ASR, `LSR, `ROL, `ROR, `AND, `OR, `XOR, `BCHK: immB_out = immB_u16;
 			`NOT: immB_out = immB_u20;

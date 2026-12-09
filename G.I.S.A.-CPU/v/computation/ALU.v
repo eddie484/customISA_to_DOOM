@@ -1,10 +1,10 @@
 `include "../defines.v"
 
-(* keep_hierarchy *) module ALU (clk, nRESET, valA, valB, signed_sig, aluop, mulsel, valE, alucc, cal_finished_out);
+(* keep_hierarchy *) module ALU (clk, nRESET, valA, valB, signed_sig, aluop, mulsel, is_divfx, valE, alucc, cal_finished_out);
 
 	 input clk, nRESET;
     input [31:0] valA, valB;
-    input signed_sig;
+    input signed_sig, is_divfx;
     input [3:0] aluop;
     input [1:0] mulsel;
 
@@ -41,7 +41,7 @@
 
     adder_subtractor add_sub_module(valA, valB, isSub, adder_cout, adder_result);
     multiplier mul_module(clk, nRESET, valA, valB, signed_sig, isMul, multiplier_result, mul_finished);
-	 divider div_module(clk, nRESET, valA, valB, signed_sig, divider_on, divider_result, moduler_result, div_finished, );
+	 divider div_module(clk, nRESET, valA, valB, signed_sig, divider_on, is_divfx, divider_result, moduler_result, div_finished, );
     shifter_rotator sft_module(valA, valB, sftmode, signed_sig, shifter_result, shifter_pushed);
 
     assign and_result = valA & valB;
@@ -105,8 +105,8 @@ module ccgen (valA, valB, valE, aluop, cout, mul, mulsel, sft, signed_sig, alucc
                             end
             4'b0011: begin  // DIV
                                 case (signed_sig)
-                                    1'b0: alucc = {valE[31], ~|valE, ~|valB, ((valA[31] && ~|valA[30:0]) && (&valB))};  // DIV
-                                    1'b1: alucc = {valE[31], ~|valE, ~|valB, 1'b0};  // DIVU
+                                    1'b0: alucc = {valE[31], ~|valE, ~|valB, 1'b0};  // DIVU
+                                    1'b1: alucc = {valE[31], ~|valE, ~|valB, ((valA[31] && ~|valA[30:0]) && (&valB))};  // DIV
                                     default: alucc = 4'b0;
                                 endcase
                             end

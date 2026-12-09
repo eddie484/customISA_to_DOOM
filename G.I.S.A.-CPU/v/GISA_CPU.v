@@ -49,7 +49,7 @@
 	wire [31:0] valA_D, valB_D, wdata_D, PCplus4_D, pc_D, instr_D;
 	wire [3:0] aluop_D, cond_D, rD_D;
 	wire [1:0] mulsel_D, dmsize_D;
-	wire load_D, dmen_D, dmrw_D, sign_D, lk_D, dmsext_D, setcc_D, branch_D, wben_D, jump_D;
+	wire load_D, dmen_D, dmrw_D, sign_D, lk_D, dmsext_D, setcc_D, branch_D, wben_D, jump_D, divfx_D;
 	
 	// reg write를 위한 와이어
 	wire [31:0] valD_W;
@@ -67,7 +67,7 @@
 	
 	pipereg_D PR_D (clk, nRESET, stall_D, bubble_D, pc_F, instr_F, PCplus4_F, pc_D, instr_D, PCplus4_D);
 	
-	decode D (clk, nRESET, instr_D, pc_D, icode_D, load_D, dmen_D, dmrw_D, aluop_D, sign_D, mulsel_D, lk_D, valA_D, valB_D, wdata_D, dmsize_D, dmsext_D, setcc_D, cond_D, branch_D, rD_D, wben_D, jump_D, rA_D, rB_D, wben_W, rD_W, valD_W, fwd_E, fwd_M, rD_E, rD_M, wben_E, wben_M,  reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15);
+	decode D (clk, nRESET, instr_D, pc_D, icode_D, load_D, dmen_D, dmrw_D, aluop_D, sign_D, mulsel_D, lk_D, valA_D, valB_D, wdata_D, dmsize_D, dmsext_D, setcc_D, cond_D, branch_D, divfx_D, rD_D, wben_D, jump_D, rA_D, rB_D, wben_W, rD_W, valD_W, fwd_E, fwd_M, rD_E, rD_M, wben_E, wben_M,  reg_0, reg_1, reg_2, reg_3, reg_4, reg_5, reg_6, reg_7, reg_8, reg_9, reg_10, reg_11, reg_12, reg_13, reg_14, reg_15);
 
 	
 	
@@ -76,12 +76,12 @@
 	wire [31:0] valA_E, valB_E, valE_E, wdata_E, PCplus4_E;
 	wire [3:0] aluop_E, cond_E;
 	wire [1:0] mulsel_E, dmsize_E;
-	wire load_E, dmen_E, dmrw_E, sign_E, lk_E, dmsext_E, setcc_E, branch_E;
+	wire load_E, dmen_E, dmrw_E, sign_E, lk_E, dmsext_E, setcc_E, branch_E, divfx_E;
 	
 	
-	pipereg_E PR_E (clk, nRESET, stall_E, bubble_E, icode_D, load_D, dmen_D, dmrw_D, aluop_D, sign_D, mulsel_D, lk_D, valA_D, valB_D, wdata_D, dmsize_D, dmsext_D, setcc_D, cond_D, branch_D, PCplus4_D, rD_D, wben_D, icode_E, load_E, dmen_E, dmrw_E, aluop_E, sign_E, mulsel_E, lk_E, valA_E, valB_E, wdata_E, dmsize_E, dmsext_E, setcc_E, cond_E, branch_E, PCplus4_E, rD_E, wben_E);
+	pipereg_E PR_E (clk, nRESET, stall_E, bubble_E, icode_D, load_D, dmen_D, dmrw_D, aluop_D, sign_D, mulsel_D, lk_D, valA_D, valB_D, wdata_D, dmsize_D, dmsext_D, setcc_D, cond_D, branch_D, divfx_D, PCplus4_D, rD_D, wben_D, icode_E, load_E, dmen_E, dmrw_E, aluop_E, sign_E, mulsel_E, lk_E, valA_E, valB_E, wdata_E, dmsize_E, dmsext_E, setcc_E, cond_E, branch_E, divfx_E, PCplus4_E, rD_E, wben_E);
 	
-	execute E (clk, nRESET, aluop_E, sign_E, mulsel_E, lk_E, valA_E, valB_E, setcc_E, cond_E, branch_E, PCplus4_E, valE_E, mispred_E, fwd_E, cal_finished_E);
+	execute E (clk, nRESET, aluop_E, sign_E, mulsel_E, lk_E, valA_E, valB_E, setcc_E, cond_E, branch_E, divfx_E, PCplus4_E, valE_E, mispred_E, fwd_E, cal_finished_E);
 
 	
 	

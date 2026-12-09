@@ -4,17 +4,17 @@
 `define RADIX_P1 3'd4
 `define RADIX_P2 3'd5
 
-module divider(clk, nRESET, dividend_in, divisor_in, signed_sig_in, div_on_in, quotient_out, remainder_out, fin_out, busy_out);
+module divider(clk, nRESET, dividend_in, divisor_in, signed_sig_in, div_on_in, is_divfx_in, quotient_out, remainder_out, fin_out, busy_out);
 
 	input clk, nRESET;
 	input [31:0] dividend_in, divisor_in;
-	input signed_sig_in, div_on_in;
+	input signed_sig_in, div_on_in, is_divfx_in;
 	
 	(* keep *) output reg [31:0] quotient_out;
 	(* keep *) output [31:0] remainder_out;
 	(* keep *) output reg fin_out, busy_out;
 	
-	wire [63:0] dividend_shifted;
+	wire [63:0] dividend_shifted, extended_dividend;
 	wire [34:0] using_rc, using_rs, using_rc_csa, result_rc, result_rs, multiplied_d, cpa_result;
 	wire [31:0] q_neg_sign, q_minus, q_sum, q_result, cpa_result_restored, remainder_minus, remainder_aftershift;
 	wire [31:0] divisor_shifted, dividend_minus, divisor_minus;
@@ -66,8 +66,9 @@ module divider(clk, nRESET, dividend_in, divisor_in, signed_sig_in, div_on_in, q
 	adder_subtractor divisor_minus_maker (32'b0, divisor_in, 1'b1, , divisor_minus);
 	
 	// 입력 전처리 shift
+	assign extended_dividend = is_divfx_in ? {16'b0, dividend_absolute, 16'b0} : {32'b0, dividend_absolute};
 	msb_shifter msb_divisor (divisor_absolute, divisor_shifted, divisor_shift_amount_wire);
-	left_shifter_64b dividend_shifter ({32'b0, dividend_absolute}, {1'b0, divisor_shift_amount_wire}, dividend_shifted);	// 64b shifter 만들어 바꾸기
+	left_shifter_64b dividend_shifter (extended_dividend, {1'b0, divisor_shift_amount_wire}, dividend_shifted);	// 64b shifter 만들어 바꾸기
 
 	// remainder의 후처리 shift
 	assign is_quotient_minus = is_dividend_minus ^ is_divisor_minus;

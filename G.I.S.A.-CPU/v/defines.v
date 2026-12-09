@@ -12,6 +12,7 @@
 `define DIVU 6'b001010
 `define MOD 6'b001011
 `define MODU 6'b001100
+`define DIVFX 6'b001101
 `define SHL 6'b011000
 `define ASR 6'b011001
 `define LSR 6'b011010
