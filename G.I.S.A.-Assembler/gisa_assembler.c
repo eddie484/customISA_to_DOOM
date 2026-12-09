@@ -939,6 +939,66 @@ int main(int argc, char *argv[])
             int immB = atoi(token + 1);
             binary |= (immB & 0x0000ffffU);
 
+        } else if (strcmp(token, "DIVFX") == 0) {    // opcode가 DIVFX일 경우
+            binary |= (0b00110100U << 24);
+
+            token = strtok(NULL, " \t\n");
+            int rD = atoi(token + 1);
+            binary |= (rD << 20);
+            
+            token = strtok(NULL, " \t\n");
+            int rA = atoi(token + 1);
+            binary |= (rA << 16);
+            
+            token = strtok(NULL, " \t\n");
+            int rB = atoi(token + 1);
+            binary |= (rB << 12);
+
+        } else if (strcmp(token, "DIVFXI") == 0) {
+            binary |= (0b00110110U << 24);
+            
+            token = strtok(NULL, " \t\n");
+            int rD = atoi(token + 1);
+            binary |= (rD << 20);
+            
+            token = strtok(NULL, " \t\n");
+            int rA = atoi(token + 1);
+            binary |= (rA << 16);
+            
+            token = strtok(NULL, " \t\n");
+            int immB = atoi(token + 1);
+            binary |= (immB & 0x0000ffffU);
+
+        } else if (strcmp(token, "DIVFXS") == 0) {
+            binary |= (0b00110101U << 24);
+
+            token = strtok(NULL, " \t\n");
+            int rD = atoi(token + 1);
+            binary |= (rD << 20);
+            
+            token = strtok(NULL, " \t\n");
+            int rA = atoi(token + 1);
+            binary |= (rA << 16);
+            
+            token = strtok(NULL, " \t\n");
+            int rB = atoi(token + 1);
+            binary |= (rB << 12);
+
+        } else if (strcmp(token, "DIVFXIS") == 0) {
+            binary |= (0b00110111U << 24);
+            
+            token = strtok(NULL, " \t\n");
+            int rD = atoi(token + 1);
+            binary |= (rD << 20);
+            
+            token = strtok(NULL, " \t\n");
+            int rA = atoi(token + 1);
+            binary |= (rA << 16);
+            
+            token = strtok(NULL, " \t\n");
+            int immB = atoi(token + 1);
+            binary |= (immB & 0x0000ffffU);
+
         } else if (strcmp(token, "SHL") == 0) {    // opcode가 SHL일 경우
             binary |= (0b01100000U << 24);
 
