@@ -1,6 +1,7 @@
 #include "gisa_compiler.h"
 
 #define SYMBOL_TABLE_STACK_TOP  (symbol_table_stack[symbol_table_stack_count - 1])
+#define STRUCT_TABLE_STACK_TOP  (struct_table_stack[struct_table_stack_count - 1])
 
 
 int case_calculator (Node * node);
@@ -14,6 +15,310 @@ Node * string_to_init(char * string);
 Symbol_info * string_to_symbol(char * string);
 int is_number(Node * type);
 void array_size_validate(Node * node);
+
+
+
+
+
+/* *********************************************
+************************************************
+************************************************
+***********                          ***********
+***********    STRUCT TABLE STACK    ***********
+***********                          ***********
+************************************************
+************************************************
+********************************************* */
+
+int struct_id_count = 1;
+
+Struct_table ** struct_table_stack; // 사용중인 구조체테이블
+int struct_table_stack_limit;
+int struct_table_stack_count;
+
+Struct_table ** struct_table_list;  // pop된 구조체테이블
+int struct_table_list_limit;
+int struct_table_list_count;
+
+
+
+
+void push_struct() {
+    printf("Pushing Start. Current Table stack count: %d\n", struct_table_stack_count);
+    Struct_table * table = malloc(sizeof(Struct_table));
+    table->limit = 8;
+    table->count = 0;
+    table->structs = malloc(sizeof(Struct_info *) * 8);
+
+    struct_table_stack[struct_table_stack_count++] = table;
+    
+    if (struct_table_stack_count == struct_table_stack_limit) {
+        struct_table_stack_limit = struct_table_stack_limit * 2;
+        struct_table_stack = realloc(struct_table_stack, sizeof(Struct_table*) * struct_table_stack_limit);
+    }
+
+    printf("Pushing Finish. Current Table stack count: %d\n", struct_table_stack_count);
+}
+
+void pop_struct() {
+    printf("Popping\n");
+    struct_table_list[struct_table_list_count++] = struct_table_stack[--struct_table_stack_count];
+    struct_table_stack[struct_table_stack_count] = NULL;
+
+    
+    if (struct_table_list_count == struct_table_list_limit) {
+        struct_table_list_limit *= 2;
+        struct_table_list = realloc(struct_table_list, sizeof(Struct_table*) * struct_table_list_limit);
+    }
+    
+    if ((struct_table_stack_count <= struct_table_stack_limit / 4) && (struct_table_stack_count > 0)) {
+        struct_table_stack_limit /= 2;
+        struct_table_stack = realloc(struct_table_stack, sizeof(Struct_table*) * struct_table_stack_limit);
+    }
+}
+
+int struct_add(Struct_info * struct_in, Struct_table * table) {
+    table->structs[table->count++] = struct_in;
+    
+    if (table->count == table->limit) {
+        table->limit *= 2;
+        table->structs = realloc(table->structs, sizeof(Struct_info*) * table->limit);
+    }
+
+    return table->structs[table->count - 1]->id;
+}
+
+
+Struct_info * struct_finder_from_struct_name(int struct_name) {
+    printf("DEBUG: NAME이 %d인 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n", struct_name);
+    for (int i = struct_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
+        Struct_table * table = struct_table_stack[i];
+
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Struct_info * struct_in = table->structs[j];
+
+            if (struct_in == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+                printf("DEBUG: struct_table_stack[%d][%d] is NULL\n", i, j);
+                break;
+            } else if (struct_name == struct_in->name) {
+                printf("DEBUG: Struct NAME %d는 struct_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", struct_name, i, j);
+                return struct_in;
+            }
+
+            printf("DEBUG: struct_table_stack[%d][%d]'s name is %d\n", i, j, struct_in->name);
+        }
+    }
+    printf("오류: 선언되지 않은 Struct NAME %d을 사용하려 합니다. 종료합니다.\n", struct_name);
+    exit(1);    // 미선언 변수 사용 시도한 경우.
+}
+
+Struct_info * struct_finder_from_struct_id(int struct_id) {
+    if (struct_id <= struct_id_count) {
+        printf("DEBUG: id가 명시변수 심볼 id 범위인 1~%d에 속하므로, 명시변수들 사이에서 심볼을 찾습니다.\n", struct_id_count);
+        printf("DEBUG: id가 %d인 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n", struct_id);
+        for (int i = struct_table_list_count - 1; i >= 0; i--) {      // 테이블 스택 순회
+            Struct_table * table = struct_table_list[i];
+
+            for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+                Struct_info * struct_in = table->structs[j];
+
+                if (struct_in == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+                    printf("DEBUG: struct_table_list[%d][%d] is NULL\n", i, j);
+                    break;
+                } else if (struct_id == struct_in->id) {
+                    printf("DEBUG: Struct ID %d는 struct_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", struct_id, i, j);
+                    
+                    return struct_in;
+                }
+
+                printf("DEBUG: struct_table_list[%d][%d]'s name is %d\n", i, j, struct_in->name);
+            }
+        }
+    }
+
+    printf("DEBUG: ID가 %d인 심볼을 찾기 위해 심볼 테이블 리스트를 순회합니다.\n", struct_id);
+    for (int i = struct_table_stack_count - 1; i >= 0; i--) {      // 테이블 스택 순회
+        Struct_table * table = struct_table_stack[i];
+
+        for (int j = 0; j <= table->count - 1; j++) {        // 테이블 내부 순회
+            Struct_info * struct_in = table->structs[j];
+
+            if (struct_in == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+                printf("DEBUG: struct_table_stack[%d][%d] is NULL\n", i, j);
+                break;
+            } else if (struct_id == struct_in->id) {
+                printf("DEBUG: Struct ID %d는 struct_table_list[%d][%d]에 정상적으로 선언된 심볼입니다.\n", struct_id, i, j);
+                return struct_in;
+            }
+
+            printf("DEBUG: struct_table_stack[%d][%d]'s id is %d\n", i, j, struct_in->id);
+        }
+    }
+    printf("오류: 선언되지 않은 Struct ID %d을 사용하려 합니다. 종료합니다.\n", struct_id);
+    exit(1);    // 미선언 변수 사용 시도한 경우.
+}
+
+Str_mem_info * member_finder_from_struct_using_member_name(Struct_info * str, int member_name) {
+    Str_mem_info * member = str->members;
+
+    while (member != NULL) {
+        if (member->name == member_name) {
+            printf("구조체는 이름이 %s 인 멤버를 가지고 있습니다. 멤버를 리턴합니다.\n", lexval_finder(member_name));
+            return member;
+        }
+
+        member = member->next_mem;
+    }
+
+    printf("오류: 구조체가 가지고 있지 않은 멤버 이름 %s을 사용하려 합니다. 종료합니다.\n", lexval_finder(member_name));
+    exit(1);
+}
+
+
+int struct_maker(Node * node) {
+    // 현재 테이블에 이미 같은 이름의 구조체가 있는지 순회해 검토. 있다면 오류 발생.
+    Struct_table * top_table = STRUCT_TABLE_STACK_TOP;
+    for (int j = 0; j <= top_table->count - 1; j++) {        // 테이블 내부 순회
+        Struct_info * str = top_table->structs[j];
+        printf("DEBUG. j: %d\n", j);
+        if (str == NULL) {     // 테이블 및 info들 초기화 하도록 수정해야 함.
+            printf("DEBUG. Table[%d] is NULL. Break.\n", j);
+            break;
+        } else if (node->son->token.token_value == str->name) {
+            printf("이전에 선언한 Struct Name <%d, %d>을 재선언하고 있습니다. 구조체의 id %d를 리턴합니다.\n", node->son->token.token_number, node->son->token.token_value, str->id);
+            return str->id;
+        }
+    }
+
+    printf("정상: 이전에 선언되지 않은 Struct Name <%d, %d>입니다. 계속 진행합니다.\n", node->son->token.token_number, node->son->token.token_value);
+
+    Struct_info * str = malloc(sizeof(Struct_info));
+    str->name = node->son->token.token_value;
+    str->id = struct_id_count++;
+
+    str->size = 0;
+    str->alignment = 0;
+    str->members = NULL;
+
+    return struct_add(str, STRUCT_TABLE_STACK_TOP);
+}
+
+void fill_struct_member(Node * node) {
+
+    Struct_info * str = struct_finder_from_struct_id(node->son->token.token_value);
+
+    if (str->members != NULL) {
+        printf("오류: 이미 정의한 구조채를 재정의하고 있습니다. 종료합니다.\n");
+        exit(1);
+    }
+        
+    Node * mem_node = node->son->brother->son;
+    Str_mem_info * mem_info = malloc(sizeof(Str_mem_info));
+    mem_info->name = mem_node->son->brother->token.token_value;
+    mem_info->type_tree = copy_tree(mem_node->son->son);
+    mem_info->offset = str->size;
+    mem_info->next_mem = NULL;
+        
+    int member_size = type_tree_size(mem_info->type_tree);
+    if (member_size == 0) {
+        printf("오류: 정의되지 않아 크기가 0인 구조체를 사용하고 있습니다. 종료합니다.");
+        exit(1);
+    }
+    str->size = member_size;
+    //str->alignment = align_size(mem_info->type_tree, str->alignment);
+    str->members = mem_info;
+        
+        // alignment는 만들어만 두고 사용 구현은 나중에 할 것.
+
+    while (mem_node->brother != NULL) {
+        mem_node = mem_node->brother;
+            
+        Str_mem_info * next_mem_info = malloc(sizeof(Str_mem_info));
+        next_mem_info->name = mem_node->son->brother->token.token_value;
+        next_mem_info->type_tree = copy_tree(mem_node->son->son);
+        next_mem_info->offset = str->size;
+        next_mem_info->next_mem = NULL;
+        
+        int member_size = type_tree_size(next_mem_info->type_tree);
+        if (member_size == 0) {
+            printf("오류: 정의되지 않아 크기가 0인 구조체를 사용하고 있습니다. 종료합니다.");
+            exit(1);
+        }
+        str->size += member_size;
+        //str->alignment = align_size(next_mem_info->type_tree, str->alignment);
+        //cur_mem_info->members = next_mem;
+        mem_info->next_mem = next_mem_info;
+        mem_info = next_mem_info;
+
+
+    }
+}
+
+
+void struct_checker (Node * node) {
+    printf("struct_checker Start: Node <%d, %d>\n", node->token.token_number, node->token.token_value);
+
+
+    // *** IN ***
+    if (node->token.token_number == NT_BLOCK) {
+        push_struct();
+
+    } else if (node->token.token_number == NT_STRUCT_DECLR) {
+        int str_id = struct_maker(node);
+        node->son->token.token_value = str_id;
+
+    } else if (node->token.token_number == KW_STRUCT) {
+        Struct_info * str = struct_finder_from_struct_name(node->token.token_value);
+        node->token.token_value = str->id;
+    } else if (node->token.token_number == NT_DOT) {
+        node->son->token.token_number = STRUCT_MEMBER;
+    } else if (node->token.token_number == NT_ARROW) {
+        node->son->token.token_number = STRUCT_MEMBER;
+    }
+
+
+    // *** CALL SON ***
+    if (node->son != NULL) {
+        struct_checker(node->son);
+    }
+
+
+    // *** OUT ***
+    if (node->token.token_number == NT_BLOCK) {
+        pop_struct();
+
+    } else if (node->token.token_number == NT_STRUCT_DECLR) {
+        if (node->son->brother != NULL) fill_struct_member(node);
+
+        tree_malloc_cleaner(node->son);
+        
+        
+        if (node->brother != NULL) {
+            Node * next_node = node->brother;
+            node->son = next_node->son;
+            node->brother = next_node->brother;
+            node->token.token_number = next_node->token.token_number;
+            node->token.token_value = next_node->token.token_value;
+            free(next_node);        // brother를 node 자리에 당겨왔으므로 다시 함수호출해 brother였던 노드를 처리한다.
+                                            // 윗줄의 함수호출 수행을 통해, 노드의 son과 brother가 전부 처리 완료된 후 이 라인으로 돌아온다. (parent까지 순회하며 처리하지는 않는다.)
+            struct_checker(node);     // 따라서 여기서 리턴하여 son과 brother의 함수호출을 다시 중복 수행하지 않도록 한다.
+        } else {
+            node->son = NULL;
+            node->brother = NULL;
+            node->token.token_number = NT_CONTENT;
+            node->token.token_value = 0;
+        }
+
+        return;
+
+    }
+
+
+    // *** CALL BROTHER ***
+    if (node->brother != NULL) {
+        struct_checker(node->brother);
+    }
+}
 
 
 
@@ -72,6 +377,8 @@ int type_size_calc(Node * type) {
     else if (type->token.token_number == KW_CHAR) return 1;
     else if (type->token.token_number == TYPE_ARRAY) return atoi(lexval_finder(type->token.token_value));
     else if (type->token.token_number == TYPE_BYTEWIDTH) return type->token.token_value;
+    else if (type->token.token_number == KW_VOID) return 0;
+    else if (type->token.token_number == KW_STRUCT) return struct_finder_from_struct_id(type->token.token_value)->size;
     else return 0;
 }
 
@@ -138,6 +445,9 @@ int symbol_add(Symbol_info * symbol, Symbol_table * table) {
 
     return table->symbols[table->count - 1]->id;
 }
+
+
+
 
 
 int symbol_maker(Node * declr_node) {
@@ -552,7 +862,7 @@ int symbol_maker(Node * declr_node) {
         symbol->init_value = 0;
         symbol->init_val_list = NULL;
 
-        if (declr_node->son->son != NULL && declr_node->son->son->token.token_value == 1) { // static 키워드가 있는 경우
+        if (declr_node->son->son != NULL && declr_node->son->son->token.token_number == KW_STATIC && declr_node->son->son->token.token_value == 1) { // static 키워드가 있는 경우
             symbol->init_option = 1;
 
             if ((symbol->type_tree->token.token_number == TYPE_ARRAY && symbol->type_tree->son->brother != NULL && symbol->type_tree->son->brother->token.token_number == KW_CHAR) && (ident_node->brother->son != NULL && ident_node->brother->son->brother->token.token_number == NT_EXP && ident_node->brother->son->brother->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 배열에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
@@ -970,6 +1280,10 @@ Symbol_info * symbol_finder_from_symbol_name(int symbol_name) {
     exit(1);    // 미선언 변수 사용 시도한 경우.
 }
 
+
+
+
+
 void func_typetree_validate(Node * symbol_node) {
     Symbol_info * func_node = (symbol_finder_from_symbol_node(symbol_node));
     if (func_node->is_func == 1) {
@@ -1033,6 +1347,8 @@ void func_typetree_validate(Node * symbol_node) {
                                     current_input_typetree->token.token_number = NT_EXP;
                                     current_input_typetree->token.token_value = 0;
                                 }
+                            } else if ((current_input_typetree->son->son->token.token_number == KW_STRUCT) && (compare_tree(current_input_typetree->son->son, func_typetree->son))) {    // 두 피연산자가 동일한 구조체인 경우
+                                
                             } else {
                                 printf("오류: 정수도 포인터도 아닌 잘못된 타입을 대입하려고 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
@@ -1584,7 +1900,7 @@ int is_scalar(Node * type) {
     int type_number = type->token.token_number;
     switch (type_number) {
         case (KW_SIGNED): case (KW_UNSIGNED): case (KW_NOSIGN): case (KW_POINTER): return 1;
-        case (KW_VOID): case (TYPE_ARRAY): case (TYPE_FUNC): return 0;
+        case (KW_VOID): case (TYPE_ARRAY): case (TYPE_FUNC): case (KW_STRUCT): return 0;
         default: return 0;
     }
 }
@@ -1593,13 +1909,18 @@ int is_number(Node * type) {
     int type_number = type->token.token_number;
     switch (type_number) {
         case (KW_SIGNED): case (KW_UNSIGNED): case (KW_NOSIGN): return 1;
-        case (KW_VOID): case (TYPE_ARRAY): case (TYPE_FUNC): return 0;
+        case (KW_VOID): case (TYPE_ARRAY): case (TYPE_FUNC): case (KW_STRUCT): return 0;
         default: return 0;
     }
 }
 
 int is_lvalue(Node * node) {
-    if ((node->token.token_number == SEM_SYMBOL && symbol_finder_from_symbol_id(node->token.token_value)->is_func == 0) || node->token.token_number == OP_DEREFER || node->token.token_number == NT_ARRAY_EXP || node->token.token_number == STR_CHAR) return 1;
+    if ((node->token.token_number == SEM_SYMBOL && symbol_finder_from_symbol_id(node->token.token_value)->is_func == 0)) return 1;
+    else if (node->token.token_number == OP_DEREFER) return 1;
+    else if (node->token.token_number == NT_ARRAY_EXP) return 1;
+    else if (node->token.token_number == STR_CHAR) return 1;
+    else if (node->token.token_number == NT_ARROW) return 1;
+    else if (node->token.token_number == NT_DOT) return is_lvalue(node->brother->son->brother);
     else return 0;
 }
 
@@ -1671,6 +1992,12 @@ void ident_symbolizer(Node * node) {
         if (node->son->son->brother->brother->token.token_number == KW_VOID) {
             printf("오류: void 타입의 변수를 선언하려 시도하고 있습니다. 종료합니다.\n");
             exit(1);
+        }
+        if (node->son->son->brother->brother->token.token_number == KW_STRUCT && type_tree_size(node->son->son->brother->brother) == 0) {   // 변수의 타입이 크기 0인 구조체인 경우
+            if (node->son->brother->brother->son != NULL || node->son->son->brother->token.token_value == 0) {
+                printf("오류: 크기가 0인 구조체 타입의 변수를 타입의 변수를 선언하거나, local로 정의하려 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
         }
 
         array_size_validate(node->son->son->brother->brother); 
@@ -1780,6 +2107,10 @@ void ident_symbolizer(Node * node) {
                 printf("오류: void 타입의 매개변수를 선언하려 시도하고 있습니다. 종료합니다.\n");
                 exit(1);
             }
+            if (param_node->son->son->token.token_number == KW_STRUCT && type_tree_size(param_node->son->son) == 0 && node->son->brother->brother->brother != NULL) {
+                printf("오류: 사이즈가 0인 구조체 매개변수를 가진 함수를 선언하려 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
             int param_node_id = symbol_maker(param_node);
 
             tree_malloc_cleaner(param_node->son);
@@ -1811,7 +2142,7 @@ void ident_symbolizer(Node * node) {
         node->token.token_value = str_symbol->id;
 
     // postfix가 나열된 형태면 if문 진입
-    } else if (node->son != NULL && node->son->brother != NULL && (node->son->brother->token.token_number == NT_ARRAY_EXP || node->son->brother->token.token_number == NT_ARG_LIST || node->son->brother->token.token_number == OP_POST_INCRE || node->son->brother->token.token_number == OP_POST_DECRE)) {
+    } else if (node->son != NULL && node->son->brother != NULL && (node->son->brother->token.token_number == NT_ARRAY_EXP || node->son->brother->token.token_number == NT_ARG_LIST || node->son->brother->token.token_number == OP_POST_INCRE || node->son->brother->token.token_number == OP_POST_DECRE || node->son->brother->token.token_number == NT_DOT || node->son->brother->token.token_number == NT_ARROW)) {
         // ident/string이고 피연산자가 하나뿐이며 함수 호출이 아닌 경우(post_incre/decre인 경우)
         if ((node->son->token.token_number == IDENT || node->son->token.token_number == STR_CHAR) && node->son->brother->token.token_number != NT_ARG_LIST && node->son->brother->brother == NULL) {
             Node * ident_exp = node_maker(node->son, node->son->brother, NT_EXP, 0);
@@ -2207,6 +2538,10 @@ void ident_symbolizer(Node * node) {
                 }
                 type->brother = node->son;
                 node->son = type;
+            } else if ((node->son->brother->son->son->token.token_number == KW_STRUCT) && (compare_tree(node->son->brother->son->son, node->son->brother->brother->son->son))) {    // 두 피연산자가 동일한 구조체인 경우
+                Node * type = node_maker(copy_tree(node->son->brother->son->son), NULL, SEM_TYPE, 0);
+                type->brother = node->son;
+                node->son = type;
             } else {
                 printf("오류: 정수가 아닌 타입 사이의 대입을 시도하고 있습니다. 종료합니다.\n");
                 exit(1);
@@ -2285,6 +2620,10 @@ void ident_symbolizer(Node * node) {
                     }
                     type->brother = node->son;
                     node->son = type;
+                } else if ((node->son->brother->son->son->token.token_number == KW_STRUCT) && (compare_tree(node->son->brother->son->son, node->son->brother->brother->son->son))) {    // 두 피연산자가 동일한 구조체인 경우
+                        Node * type = node_maker(copy_tree(node->son->brother->son->son), NULL, SEM_TYPE, 0);
+                        type->brother = node->son;
+                        node->son = type;
                 } else {
                     printf("오류: 정수가 아닌 타입 사이의 대입을 시도하고 있습니다. 종료합니다.\n");
                     exit(1);
@@ -2342,6 +2681,14 @@ void ident_symbolizer(Node * node) {
                         printf("? 연산의 두 분기에 void와 void가 아닌 타입이 섞여 있습니다. 종료합니다.\n");
                         exit(1);
                     }
+                } else if ((node->son->brother->brother->son->son->token.token_number == KW_STRUCT) || (node->son->brother->brother->brother->son->son->token.token_number == KW_STRUCT)) {    
+                    if (compare_tree(node->son->brother->brother->son->son, node->son->brother->brother->brother->son->son)) {
+                        // 두 피연산자가 동일한 구조체인 경우.
+                        // QUESTION if문 끝에서 한번에 type노드를 채운다.
+                    } else {
+                        printf("? 연산의 두 분기에 서로 다른 구조체가 섞여 있습니다. 종료합니다.\n");
+                        exit(1);
+                    }                    
                 } else {
                     // 분기의 타입에 void가 없는 경우
                     node->son->brother->brother = int_promotion(node->son->brother->brother);   // 인자1 정수승격
@@ -2441,7 +2788,7 @@ void ident_symbolizer(Node * node) {
         } else if (node->son->token.token_number == OP_DEREFER) {
             printf("DEREFER!!!!!!!!!!!!!!!!! :%d\n\n\n\n\n", node->son->brother->son->son->token.token_number);
             if (node->son->brother->son->son->token.token_number == KW_POINTER) {
-                if (node->son->brother->son->son->son->token.token_number == KW_VOID) {
+                if (type_tree_size(node->son->brother->son->son->son) == 0) {
                     printf("VOID를 가리키는 포인터의 dereference를 사용 시도하고 있습니다. 종료합니다.\n");
                     exit(1);
                 }
@@ -2515,6 +2862,39 @@ void ident_symbolizer(Node * node) {
             Node * type = node_maker(node_maker(NULL, node_maker(NULL, NULL, KW_LONG, 0), KW_UNSIGNED, 0), NULL, SEM_TYPE, 0);
             type->brother = node->son;
             node->son = type;
+
+        } else if (node->son->token.token_number == NT_EXP && node->son->brother != NULL && node->son->brother->token.token_number == NT_DOT) {
+            printf("dot operand\n");
+            if (node->son->son->son->token.token_number != KW_STRUCT || type_tree_size(node->son->son->son) == 0) {
+                printf("오류: 구조체가 아니거나, 정상적으로 정의되지 않은 구조체에 dot 연산을 적용하려 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
+
+            Str_mem_info * member = member_finder_from_struct_using_member_name(struct_finder_from_struct_id(node->son->son->son->token.token_value), node->son->brother->son->token.token_value);
+
+            Node * dot_tree = node->son;
+            node->son = node_maker(copy_tree(member->type_tree), NULL, SEM_TYPE, 0);
+            node->son->brother = node_maker(NULL, NULL, NT_DOT, 0);
+            node->son->brother->brother = node_maker(copy_tree(dot_tree->son), NULL, NT_EXP, 0);
+            node->son->brother->brother->brother = copy_tree(dot_tree->brother->son);
+
+            tree_malloc_cleaner(dot_tree);
+        } else if (node->son->token.token_number == NT_EXP && node->son->brother != NULL && node->son->brother->token.token_number == NT_ARROW) {
+            printf("arrow operand\n");
+            if (node->son->son->son->token.token_number != KW_POINTER || node->son->son->son->son->token.token_number != KW_STRUCT || type_tree_size(node->son->son->son->son) == 0) {
+                printf("오류: 구조체가 아니거나, 정상적으로 정의되지 않은 구조체에 arrow 연산을 적용하려 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
+
+            Str_mem_info * member = member_finder_from_struct_using_member_name(struct_finder_from_struct_id(node->son->son->son->son->token.token_value), node->son->brother->son->token.token_value);
+
+            Node * dot_tree = node->son;
+            node->son = node_maker(copy_tree(member->type_tree), NULL, SEM_TYPE, 0);
+            node->son->brother = node_maker(NULL, NULL, NT_ARROW, 0);
+            node->son->brother->brother = node_maker(copy_tree(dot_tree->son), NULL, NT_EXP, 0);
+            node->son->brother->brother->brother = copy_tree(dot_tree->brother->son);
+
+            tree_malloc_cleaner(dot_tree);
         }
 
 
@@ -2546,7 +2926,7 @@ void ident_symbolizer(Node * node) {
         }
             
     } else if (node->token.token_number == NT_FUNC_DECLR) {    
-        pop(); 
+        pop();
         func_depth--;
     }
     
@@ -2610,6 +2990,10 @@ void ident_symbolizer(Node * node) {
                     previous_exp->brother = NULL;
                     node->brother = exp;
                 }
+            } else if ((node->brother->son->son->token.token_number == KW_STRUCT) && (compare_tree(node->brother->son->son, current_func_typetree))) {    // 두 피연산자가 동일한 구조체인 경우
+                Node * type = node_maker(copy_tree(node->brother->son->son), NULL, SEM_TYPE, 0);
+                type->brother = node->son;
+                node->son = type;
             } else {
                 printf("오류: 정수도 포인터도 아닌 잘못된 타입을 리턴하고 있습니다. 종료합니다.\n");
                 exit(1);
@@ -3244,6 +3628,13 @@ Node * semantic_analyzer(Node * parse_input, char * symbast_name)
     case_table_stack_count = 0;
     case_table_list = calloc(case_table_list_limit, sizeof(Switch_table*));
     case_table_stack = calloc(case_table_stack_limit, sizeof(Switch_table*));
+    
+    struct_table_list_limit = 8;
+    struct_table_list_count = 0;
+    struct_table_stack_limit = 4;
+    struct_table_stack_count = 0;
+    struct_table_list = calloc(struct_table_list_limit, sizeof(Struct_table*));
+    struct_table_stack = calloc(struct_table_stack_limit, sizeof(Struct_table*));
 
     
     Node * symbolized_ast;
@@ -3259,6 +3650,11 @@ Node * semantic_analyzer(Node * parse_input, char * symbast_name)
 
     reverting_compound_assign(parse_input);
     symbolized_ast = parse_input;
+
+    push_struct();
+    struct_checker(symbolized_ast);
+    pop_struct();
+
     push();
     ident_symbolizer(symbolized_ast);
     pop();

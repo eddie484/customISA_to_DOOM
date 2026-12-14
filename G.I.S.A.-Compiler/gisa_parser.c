@@ -348,7 +348,7 @@ Node * p_nt_param_multi(Lexer_result lex_input);
 Node * p_nt_type_list_calling(Lexer_result lex_input);
 Node * p_nt_type_list(Lexer_result lex_input);
 Node * p_nt_type_multi(Lexer_result lex_input);
-Node * p_nt_func_content(Lexer_result lex_input, int is_void);
+Node * p_nt_func_content(Lexer_result lex_input, int adding_return_node);
 Node * p_nt_block(Lexer_result lex_input);
 Node * p_nt_instr_list(Lexer_result lex_input);
 Node * p_nt_instr(Lexer_result lex_input);
@@ -982,8 +982,8 @@ void type_placing_checking(Node * x1) {
         x1->token.token_value = 0;
     } else if (count_struct) {
         x1->token.token_number = KW_STRUCT;
-        x1->token.token_value = 0;
-        x1->brother = struct_name;
+        x1->token.token_value = struct_name->token.token_value;
+        free(struct_name);
     } else if (count_char) {
         if (count_unsigned) {
             x1->token.token_number = KW_UNSIGNED;
@@ -1303,21 +1303,29 @@ Node * p_nt_type_multi(Lexer_result lex_input) {   // <param_type_multi> ::= <pa
     } else error(2, nextSymbol);
 }
 
-Node * p_nt_func_content(Lexer_result lex_input, int is_void){      // <func_content> ::= <block> | "PN_SEMI"
+Node * p_nt_func_content(Lexer_result lex_input, int adding_return_node){      // <func_content> ::= <block> | "PN_SEMI"
     if (first(nextSymbol.token_number, NT_BLOCK)) {
         printf("parsing: nt_func_content->nt_block\n");
         Node * x1 = p_nt_block(lex_input);
 
         if (x1->son == NULL) {  // 빈 함수
             Node * content = node_maker(NULL, NULL, NT_CONTENT, 0);
-            Node * ret = node_maker(NULL, NULL, KW_RETURN, 0);
+            Node * ret;
             Node * zero;
 
-            if (is_void) zero = NULL;
-            else zero = node_maker(NULL, NULL, NUM_INT, lexval_manager ("0"));
-
-            content->son = ret;
-            ret->brother = zero;
+            if (adding_return_node == 0) {
+                ret = NULL;
+                zero = NULL;
+            } else if (adding_return_node == 1) {
+                ret = node_maker(NULL, NULL, KW_RETURN, 0);
+                zero = NULL;
+                content->son = ret;
+            } else if (adding_return_node == 2) {
+                ret = node_maker(NULL, NULL, KW_RETURN, 0);
+                zero = node_maker(NULL, NULL, NUM_INT, lexval_manager ("0"));
+                content->son = ret;
+                ret->brother = zero;
+            }
 
             x1->son = content;
         } else {    // 비지 않은 함수
@@ -1327,14 +1335,22 @@ Node * p_nt_func_content(Lexer_result lex_input, int is_void){      // <func_con
             }
 
             Node * content = node_maker(NULL, NULL, NT_CONTENT, 0);
-            Node * ret = node_maker(NULL, NULL, KW_RETURN, 0);
+            Node * ret;
             Node * zero;
 
-            if (is_void) zero = NULL;
-            else zero = node_maker(NULL, NULL, NUM_INT, lexval_manager ("0"));
-
-            content->son = ret;
-            ret->brother = zero;
+            if (adding_return_node == 0) {
+                ret = NULL;
+                zero = NULL;
+            } else if (adding_return_node == 1) {
+                ret = node_maker(NULL, NULL, KW_RETURN, 0);
+                zero = NULL;
+                content->son = ret;
+            } else if (adding_return_node == 2) {
+                ret = node_maker(NULL, NULL, KW_RETURN, 0);
+                zero = node_maker(NULL, NULL, NUM_INT, lexval_manager ("0"));
+                content->son = ret;
+                ret->brother = zero;
+            }
 
             func_content->brother = content;
         }
@@ -1738,8 +1754,11 @@ Node * p_nt_declr(Lexer_result lex_input){   // <declr> ::= <func_declr> | <var_
             n = node_maker(x1, NULL, NT_VAR_DECLR, 0);
         } else if (x1->brother->brother->token.token_number == NT_PARAM_LIST) {
             printf("parsing: nt_declr->nt_func_declr\n");
-            int is_void = (x1->son->brother->brother->son->token.token_number == KW_VOID);
-            x3 = p_nt_func_content(lex_input, is_void);
+            int adding_return_node;
+            if (x1->son->brother->brother->son->token.token_number == KW_STRUCT) adding_return_node = 0;    // return node 추가 없음
+            else if (x1->son->brother->brother->son->token.token_number == KW_VOID) adding_return_node = 1;    // return; 추가
+            else adding_return_node = 2;    // return 0; 추가
+            x3 = p_nt_func_content(lex_input, adding_return_node);
             
             x1->brother->brother->brother = x3;
 
@@ -1892,9 +1911,10 @@ Node * p_nt_member_declr(Lexer_result lex_input) {
         Node * x2 = p_nt_ident_declr(lex_input);
         Node * x3 = p_terminal(lex_input, PN_SEMI);
 
-        free(x3);
+        specifier_declr_setting(x1, x2);
 
-        x1->brother = x2;
+        free(x3);
+        tree_malloc_cleaner(x2);
 
         Node * n = node_maker(x1, NULL, NT_MEMBER_DECLR, 0);
         

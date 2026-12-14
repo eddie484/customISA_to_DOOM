@@ -115,6 +115,7 @@
 #define KW_STRUCT       87
 #define OP_DOT          88
 #define OP_ARROW        89
+#define STRUCT_MEMBER   90
 
 
 #define NT_PROGRAM      100
@@ -355,6 +356,21 @@ typedef struct Switch_info {
     int id;     // 모든 테이블에서 겹치지 않는 고유번호. 스코프 위치 함유.
 } Switch_info;
 
+typedef struct Str_mem_info {
+    int name;   // IDENT의 value
+    Node * type_tree;
+    int offset;
+    struct Str_mem_info * next_mem;
+} Str_mem_info;
+
+typedef struct Struct_info {
+    int name;   // IDENT의 value
+    int id;     // 모든 테이블에서 겹치지 않는 고유번호. 스코프 위치 함유.
+    int size;
+    int alignment;
+    Str_mem_info * members;
+} Struct_info;
+
 
 typedef struct {
     Symbol_info ** symbols;
@@ -373,6 +389,12 @@ typedef struct {
     int count;
     int limit;
 } Switch_table;
+
+typedef struct {
+    Struct_info ** structs;
+    int count;
+    int limit;
+} Struct_table;
 
 
 int lexval_manager (char *name);
