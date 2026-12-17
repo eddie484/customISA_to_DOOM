@@ -553,9 +553,9 @@ int symbol_maker(Node * declr_node) {
                             snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), func_symbol->type_tree));
                             int type_set_init_value = lexval_manager(cut_val);
                             func_symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
-                         } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) { // 초기값이 상수인 경우
+                         } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->token.token_number == KW_STRUCT)) { // 초기값이 상수인 경우
                             // 초기값이 배열.
-                            if (func_symbol->type_tree->token.token_number != TYPE_ARRAY) {
+                            if (func_symbol->type_tree->token.token_number != TYPE_ARRAY && func_symbol->type_tree->token.token_number != KW_STRUCT) {
                                 printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                                 exit(1);
                             }
@@ -665,9 +665,9 @@ int symbol_maker(Node * declr_node) {
                         snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), symbol->type_tree));
                         int type_set_init_value = lexval_manager(cut_val);
                         symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
-                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) { // 초기값이 상수인 경우
+                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->token.token_number == KW_STRUCT)) { // 초기값이 상수인 경우
                         // 초기값이 배열.
-                        if (symbol->type_tree->token.token_number != TYPE_ARRAY) {
+                        if (symbol->type_tree->token.token_number != TYPE_ARRAY && symbol->type_tree->token.token_number != KW_STRUCT) {
                             printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                             exit(1);
                         }
@@ -722,9 +722,9 @@ int symbol_maker(Node * declr_node) {
                         snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), symbol->type_tree));
                         int type_set_init_value = lexval_manager(cut_val);
                         symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
-                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) { // 초기값이 상수인 경우
+                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->token.token_number == KW_STRUCT)) { // 초기값이 상수인 경우
                         // 초기값이 배열.
-                        if (symbol->type_tree->token.token_number != TYPE_ARRAY) {
+                        if (symbol->type_tree->token.token_number != TYPE_ARRAY && symbol->type_tree->token.token_number != KW_STRUCT) {
                             printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                             exit(1);
                         }
@@ -779,9 +779,9 @@ int symbol_maker(Node * declr_node) {
                         snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(ident_node->brother->son->brother->token.token_value)), symbol->type_tree));
                         int type_set_init_value = lexval_manager(cut_val);
                         symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
-                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) { // 초기값이 상수인 경우
+                    } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->token.token_number == KW_STRUCT)) { // 초기값이 상수인 경우
                         // 초기값이 배열.
-                        if (symbol->type_tree->token.token_number != TYPE_ARRAY) {
+                        if (symbol->type_tree->token.token_number != TYPE_ARRAY && symbol->type_tree->token.token_number != KW_STRUCT) {
                             printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                             exit(1);
                         }
@@ -896,9 +896,9 @@ int symbol_maker(Node * declr_node) {
                 int type_set_init_value = lexval_manager(cut_val);
                 symbol->init_value = type_set_init_value;    // 주의: 실제 상수값이 아니라 lexeme number이 저장된다. lexval_manager에서 꺼내 사용해야 함!
                 
-            } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT)) {
+            } else if ((ident_node->brother->son->brother != NULL) && (ident_node->brother->son->brother->token.token_number == NT_INIT || ident_node->brother->son->brother->token.token_number == KW_STRUCT)) {
                 // 초기값이 배열.
-                if (symbol->type_tree->token.token_number != TYPE_ARRAY) {
+                if (symbol->type_tree->token.token_number != TYPE_ARRAY && symbol->type_tree->token.token_number != KW_STRUCT) {
                     printf("오류: 배열 타입이 아닌 변수에 배열 초기값을 대입하려 시도하고 있습니다. 종료합니다.\n");
                     exit(1);
                 }
@@ -1570,113 +1570,242 @@ void type_checking_binop(Node * node) {
 
 
 void init_type_checker(Node * type, Node * init_tree) {
-    Node * init = init_tree->son;
-    Node * init_type = type->son;
-    int counting_init = 0;
+    if (type->token.token_number == TYPE_ARRAY) {
+        Node * init = init_tree->son;
+        Node * init_type = type->son;
+        int counting_init = 0;
 
-    while (init != NULL) {
-        counting_init++;
-        if (init_type->token.token_number == TYPE_ARRAY) {
-            if (init->token.token_number == NT_INIT) {
-                init_type_checker(init_type, init);
-            } else if (init->son->brother->token.token_number == STR_CHAR) {
-                if ((init_type->son->brother == NULL || init_type->son->brother->token.token_number != KW_CHAR)) {
-                    printf("오류: char array가 아닌 곳에 문자열을 선언하고 있습니다. 종료합니다.\n");
-                    exit(1);
-                } else if (atoi(lexval_finder(init_type->token.token_value)) < strlen(lexval_finder(init->son->brother->token.token_value))) {
-                    printf("오류: char array 크기보다 큰 문자열을 선언하고 있습니다. 종료합니다.\n");
-                    exit(1);
-                }
-                
-
-            } else {
-                printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
-                exit(1);
-            }
-        } else {
-            if (init->token.token_number == NT_EXP) {
-                if (compare_tree(init_type, init->son->son) == 0) {
-                    if (is_number(init_type) && is_number(init->son->son)) {
-                        Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
-                        prev_init->brother = NULL;
-                        Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
-                        init->son = cast_node;
-                    } else if (init_type->token.token_number == KW_POINTER && (init->son->brother->token.token_number == NUM_INT || init->son->brother->token.token_number == NUM_LONG || init->son->brother->token.token_number == NUM_UINT || init->son->brother->token.token_number == NUM_ULONG) && atoi(lexval_finder(init->son->brother->token.token_value)) == 0) {
-                        Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
-                        prev_init->brother = NULL;
-                        Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
-                        init->son = cast_node;
-                    } else if ((init_type->token.token_number == KW_POINTER && init_type->son->token.token_number != KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number == KW_VOID) || (init_type->token.token_number == KW_POINTER && init_type->son->token.token_number == KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number != KW_VOID)) {
-                        Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
-                        prev_init->brother = NULL;
-                        Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
-                        init->son = cast_node;
-                    } else {
-                        printf("오류: 포인터 타입에 잘못된 타입을 넣으려 시도 중입니다. 종료합니다.\n");
+        while (init != NULL) {
+            counting_init++;
+            if (init_type->token.token_number == TYPE_ARRAY) {
+                if (init->token.token_number == NT_INIT) {
+                    init_type_checker(init_type, init);
+                } else if (init->son->brother->token.token_number == STR_CHAR) {
+                    if ((init_type->son->brother == NULL || init_type->son->brother->token.token_number != KW_CHAR)) {
+                        printf("오류: char array가 아닌 곳에 문자열을 선언하고 있습니다. 종료합니다.\n");
+                        exit(1);
+                    } else if (atoi(lexval_finder(init_type->token.token_value)) < strlen(lexval_finder(init->son->brother->token.token_value))) {
+                        printf("오류: char array 크기보다 큰 문자열을 선언하고 있습니다. 종료합니다.\n");
                         exit(1);
                     }
                     
+
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
                 }
+            } else if (init_type->token.token_number == KW_STRUCT) {
+                if (init->token.token_number == NT_INIT) init_type_checker(init_type, init);
+                else if (compare_tree(init_type, init->son->son) == 0) {
+                    printf("오류: 서로 다른 구조체 타입으로 초기화하고 존재합니다. 종료합니다.\n");
+                    exit(1);
+                } 
             } else {
-                printf("오류: 단일 초기화자가 와야 하는 자리에 복합 초기화자가 존재합니다. 종료합니다.\n");
-                exit(1);
+                if (init->token.token_number == NT_EXP) {
+                    if (compare_tree(init_type, init->son->son) == 0) {
+                        if (is_number(init_type) && is_number(init->son->son)) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else if (init_type->token.token_number == KW_POINTER && (init->son->brother->token.token_number == NUM_INT || init->son->brother->token.token_number == NUM_LONG || init->son->brother->token.token_number == NUM_UINT || init->son->brother->token.token_number == NUM_ULONG) && atoi(lexval_finder(init->son->brother->token.token_value)) == 0) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else if ((init_type->token.token_number == KW_POINTER && init_type->son->token.token_number != KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number == KW_VOID) || (init_type->token.token_number == KW_POINTER && init_type->son->token.token_number == KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number != KW_VOID)) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(init_type), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else {
+                            printf("오류: 포인터 타입에 잘못된 타입을 넣으려 시도 중입니다. 종료합니다.\n");
+                            exit(1);
+                        }
+                        
+                    }
+                } else {
+                    printf("오류: 단일 초기화자가 와야 하는 자리에 복합 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+            }
+
+            if (init->brother != NULL) init = init->brother;
+            else break;
+        }
+        
+        if (counting_init > atoi(lexval_finder(type->token.token_value))) {
+            printf("오류: 배열이 받을 수 있는 초기화보다 많은 init으로 초기화를 시도하고 있습니다. 종료합니다.\n");
+            exit(1);
+        } else {
+            while (counting_init != atoi(lexval_finder(type->token.token_value))) {
+
+                if (init_type->token.token_number == TYPE_ARRAY || init_type->token.token_number == KW_STRUCT) {
+                    if (counting_init == 0) {
+                        init_tree->son = node_maker(NULL, NULL, NT_INIT, 0);
+                        init_type_checker(init_type, init_tree->son);
+                    } else {
+                        init->brother = node_maker(NULL, NULL, NT_INIT, 0);
+                        init_type_checker(init_type, init->brother);
+                    }
+                    
+                } else {
+                    Node * zero_num;
+                    if (init_type->token.token_number == KW_SIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            zero_num = node_maker(NULL, NULL, NUM_LONG, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (init_type->token.token_number == KW_UNSIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            zero_num = node_maker(NULL, NULL, NUM_UINT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            zero_num = node_maker(NULL, NULL, NUM_ULONG, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (init_type->token.token_number == KW_POINTER) {
+                        zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    } else if (init_type->brother->token.token_number == KW_CHAR) {
+                        zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    }
+
+                    if (counting_init == 0) init_tree->son = node_maker(node_maker(copy_tree(init_type), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
+                    else init->brother = node_maker(node_maker(copy_tree(init_type), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
+                }
+                if (counting_init == 0) init = init_tree->son;
+                else init = init->brother;
+                counting_init++;
+                
             }
         }
 
-        if (init->brother != NULL) init = init->brother;
-        else break;
-    }
-    
-    if (counting_init > atoi(lexval_finder(type->token.token_value))) {
-        printf("오류: 배열이 받을 수 있는 초기화보다 많은 init으로 초기화를 시도하고 있습니다. 종료합니다.\n");
-        exit(1);
-    } else {
-        while (counting_init != atoi(lexval_finder(type->token.token_value))) {
 
-            if (init_type->token.token_number == TYPE_ARRAY) {
+    } else if (type->token.token_number == KW_STRUCT) {
+        Str_mem_info * member = struct_finder_from_struct_id(type->token.token_value)->members;
+        Node * init = init_tree->son;
+        Node * prev_init;
+        int counting_init = 0;
+
+        while (init != NULL) {
+            if (member == NULL) {
+                printf("오류: 구조체의 멤버보다 많은 초기화자로 초기화를 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
+
+            counting_init++;
+
+            if (member->type_tree->token.token_number == TYPE_ARRAY) {
+                if (init->token.token_number == NT_INIT) {
+                    init_type_checker(member->type_tree, init);
+                } else if (init->son->brother->token.token_number == STR_CHAR) {
+                    if ((member->type_tree->son->brother == NULL || member->type_tree->son->brother->token.token_number != KW_CHAR)) {
+                        printf("오류: char array가 아닌 곳에 문자열을 선언하고 있습니다. 종료합니다.\n");
+                        exit(1);
+                    } else if (atoi(lexval_finder(member->type_tree->token.token_value)) < strlen(lexval_finder(init->son->brother->token.token_value))) {
+                        printf("오류: char array 크기보다 큰 문자열을 선언하고 있습니다. 종료합니다.\n");
+                        exit(1);
+                    }
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+
+            } else if (member->type_tree->token.token_number == KW_STRUCT) {
+                if (init->token.token_number == NT_INIT) init_type_checker(member->type_tree, init);
+                else if (compare_tree(member->type_tree, init->son->son) == 0) {
+                    printf("오류: 서로 다른 구조체 타입으로 초기화하고 존재합니다. 종료합니다.\n");
+                    exit(1);
+                } 
+            } else {
+                if (init->token.token_number == NT_EXP) {
+                    if (compare_tree(member->type_tree, init->son->son) == 0) {
+                        if (is_number(member->type_tree) && is_number(init->son->son)) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(member->type_tree), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else if (member->type_tree->token.token_number == KW_POINTER && (init->son->brother->token.token_number == NUM_INT || init->son->brother->token.token_number == NUM_LONG || init->son->brother->token.token_number == NUM_UINT || init->son->brother->token.token_number == NUM_ULONG) && atoi(lexval_finder(init->son->brother->token.token_value)) == 0) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(member->type_tree), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else if ((member->type_tree->token.token_number == KW_POINTER && member->type_tree->son->token.token_number != KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number == KW_VOID) || (member->type_tree->token.token_number == KW_POINTER && member->type_tree->son->token.token_number == KW_VOID) && (init->son->son->token.token_number == KW_POINTER && init->son->son->son->token.token_number != KW_VOID)) {
+                            Node * prev_init = node_maker(init->son, NULL, NT_EXP, 0);
+                            prev_init->brother = NULL;
+                            Node * cast_node = node_maker(copy_tree(member->type_tree), prev_init, NT_CAST, 0);
+                            init->son = cast_node;
+                        } else {
+                            printf("오류: 포인터 타입에 잘못된 타입을 넣으려 시도 중입니다. 종료합니다.\n");
+                            exit(1);
+                        }
+                        
+                    }
+                } else {
+                    printf("오류: 단일 초기화자가 와야 하는 자리에 복합 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+            }
+
+            prev_init = init;
+            init = init->brother;
+            member = member->next_mem;
+        }
+
+        while (member != NULL) {
+            if (member->type_tree->token.token_number == TYPE_ARRAY || member->type_tree->token.token_number == KW_STRUCT) {
                 if (counting_init == 0) {
                     init_tree->son = node_maker(NULL, NULL, NT_INIT, 0);
-                    init_type_checker(init_type, init_tree->son);
+                    init_type_checker(member->type_tree, init_tree->son);
                 } else {
-                    init->brother = node_maker(NULL, NULL, NT_INIT, 0);
-                    init_type_checker(init_type, init->brother);
+                    prev_init->brother = node_maker(NULL, NULL, NT_INIT, 0);
+                    init_type_checker(member->type_tree, prev_init->brother);
                 }
-                
+                    
             } else {
                 Node * zero_num;
-                if (init_type->token.token_number == KW_SIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
+                if (member->type_tree->token.token_number == KW_SIGNED) {
+                    if (member->type_tree->brother->token.token_number == KW_INT) {
                         zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
+                    } else if (member->type_tree->brother->token.token_number == KW_LONG) {
                         zero_num = node_maker(NULL, NULL, NUM_LONG, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
+                    } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
                         zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_CHAR) {
+                    } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
                         zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
                     }
-                } else if (init_type->token.token_number == KW_UNSIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
+                } else if (member->type_tree->token.token_number == KW_UNSIGNED) {
+                    if (member->type_tree->brother->token.token_number == KW_INT) {
                         zero_num = node_maker(NULL, NULL, NUM_UINT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
+                    } else if (member->type_tree->brother->token.token_number == KW_LONG) {
                         zero_num = node_maker(NULL, NULL, NUM_ULONG, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
+                    } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
                         zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_CHAR) {
+                    } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
                         zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
                     }
-                } else if (init_type->token.token_number == KW_POINTER) {
+                } else if (member->type_tree->token.token_number == KW_POINTER) {
                     zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                } else if (init_type->brother->token.token_number == KW_CHAR) {
+                } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
                     zero_num = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
                 }
 
-                if (counting_init == 0) init_tree->son = node_maker(node_maker(copy_tree(init_type), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
-                else init->brother = node_maker(node_maker(copy_tree(init_type), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
+                if (counting_init == 0) init_tree->son = node_maker(node_maker(copy_tree(member->type_tree), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
+                else prev_init->brother = node_maker(node_maker(copy_tree(member->type_tree), zero_num, SEM_TYPE, 0), NULL, NT_EXP, 0);
             }
-            if (counting_init == 0) init = init_tree->son;
-            else init = init->brother;
-            counting_init++;
             
+
+            if (counting_init == 0) prev_init = init_tree->son;
+            else prev_init = prev_init->brother;
+            counting_init++;
+            member = member->next_mem;
         }
     }
 
@@ -1686,135 +1815,285 @@ void init_type_checker(Node * type, Node * init_tree) {
 }
 
 Node * static_init_type_checker(Node * type, Node * init_tree) {
-    Node * init = init_tree->son;
-    Node * init_type = type->son;
-    Node * result_tree = node_maker(NULL, NULL, NT_INIT, 0);
-    Node * current_result_tree = result_tree;
-    int counting_init = 0;
+    if (type->token.token_number == TYPE_ARRAY) {
+        Node * init = init_tree->son;
+        Node * init_type = type->son;
+        Node * result_tree = node_maker(NULL, NULL, NT_INIT, 0);
+        Node * current_result_tree = result_tree;
+        int counting_init = 0;
 
-    while (init != NULL) {
-        counting_init++;
-        if (init_type->token.token_number == TYPE_ARRAY) {
+        while (init != NULL) {
+            counting_init++;
+            if (init_type->token.token_number == TYPE_ARRAY) {
 
-            if ((init_type->token.token_number == TYPE_ARRAY && init_type->son->brother != NULL && init_type->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열인 경우. 문자열을 ascii 배열로 바꾼다.
-                char * string = lexval_finder(init->son->token.token_value);
-                Node * new_init = string_to_init(string);
-                                
-                tree_malloc_cleaner(init->son);
-                init->son = new_init->son;
-                init->token.token_number = new_init->token.token_number;
-                init->token.token_value = new_init->token.token_value;
+                if ((init_type->token.token_number == TYPE_ARRAY && init_type->son->brother != NULL && init_type->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열인 경우. 문자열을 ascii 배열로 바꾼다.
+                    char * string = lexval_finder(init->son->token.token_value);
+                    Node * new_init = string_to_init(string);
+                                    
+                    tree_malloc_cleaner(init->son);
+                    init->son = new_init->son;
+                    init->token.token_number = new_init->token.token_number;
+                    init->token.token_value = new_init->token.token_value;
 
-                free(new_init);
-            } 
+                    free(new_init);
+                } 
 
-            if (init->token.token_number == NT_INIT) {
-                current_result_tree->brother = static_init_type_checker(init_type, init);
-            } else {
-                printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
-                exit(1);
-            }
-        } else {
-            if (init->token.token_number == NUM_INT || init->token.token_number == NUM_UINT || init->token.token_number == NUM_LONG || init->token.token_number == NUM_ULONG) {
-                if(init_type->token.token_number == KW_POINTER && atoi(lexval_finder(init->token.token_value)) != 0) {
-                    printf("오류: 포인터에 널 포인트 초기값이 아닌 정수를 대입하려 시도하고 있습니다. 종료합니다.\n");
+                if (init->token.token_number == NT_INIT) {
+                    current_result_tree->brother = static_init_type_checker(init_type, init);
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
                     exit(1);
                 }
-                
-                char cut_val[12];
-                snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(init->token.token_value)), init_type));
-                int cut_val_lex = lexval_manager(cut_val);
-
-                if (init_type->token.token_number == KW_SIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_CHAR) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                    }
-                } else if (init_type->token.token_number == KW_UNSIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                    } else if (init_type->brother->token.token_number == KW_CHAR) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                    }
-                } else if (init_type->token.token_number == KW_POINTER) {
-                    current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
-                } else if (init_type->brother->token.token_number == KW_CHAR) {
-                    current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+            } else if (init_type->token.token_number == KW_STRUCT) {
+                if (init->token.token_number == NT_INIT) {
+                    current_result_tree->brother = static_init_type_checker(init_type, init);
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
                 }
-            } else if ((init_type->token.token_number == KW_POINTER && init_type->son->token.token_number == KW_NOSIGN && init_type->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 포인터에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
-                char * string = lexval_finder(init->son->token.token_value);
-                Symbol_info * str_symbol = string_to_symbol(string);
-                current_result_tree->brother = node_maker(NULL, NULL, SEM_SYMBOL, str_symbol->id);
             } else {
-                printf("오류: 단일 초기화자가 와야 하는 자리에 잘못된 초기화자가 존재합니다. 종료합니다.\n");
-                exit(1);
-            }
-        }
-        
-        current_result_tree = current_result_tree->brother;
-
-        if (init->brother != NULL) {
-            init = init->brother;
-        } else break;
-    }
-    
-    if (counting_init > atoi(lexval_finder(type->token.token_value))) {
-        printf("오류: 배열이 받을 수 있는 초기화보다 많은 init으로 초기화를 시도하고 있습니다. 종료합니다.\n");
-        exit(1);
-    } else {
-        while (counting_init != atoi(lexval_finder(type->token.token_value))) {
-
-            if (init_type->token.token_number == TYPE_ARRAY) {
-                Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
-                current_result_tree->brother = static_init_type_checker(init_type, empty_init);
-                free(empty_init);
-                
-            } else {
-                if (init_type->token.token_number == KW_SIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_CHAR) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                if (init->token.token_number == NUM_INT || init->token.token_number == NUM_UINT || init->token.token_number == NUM_LONG || init->token.token_number == NUM_ULONG) {
+                    if(init_type->token.token_number == KW_POINTER && atoi(lexval_finder(init->token.token_value)) != 0) {
+                        printf("오류: 포인터에 널 포인트 초기값이 아닌 정수를 대입하려 시도하고 있습니다. 종료합니다.\n");
+                        exit(1);
                     }
-                } else if (init_type->token.token_number == KW_UNSIGNED) {
-                    if (init_type->brother->token.token_number == KW_INT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_LONG) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, lexval_manager("0"));
-                    } else if (init_type->brother->token.token_number == KW_SHORT) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    
+                    char cut_val[12];
+                    snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(init->token.token_value)), init_type));
+                    int cut_val_lex = lexval_manager(cut_val);
+
+                    if (init_type->token.token_number == KW_SIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        }
+                    } else if (init_type->token.token_number == KW_UNSIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        }
+                    } else if (init_type->token.token_number == KW_POINTER) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
                     } else if (init_type->brother->token.token_number == KW_CHAR) {
-                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
                     }
-                } else if (init_type->token.token_number == KW_POINTER) {
-                    current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
-                } else if (init_type->brother->token.token_number == KW_CHAR) {
-                    current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                } else if ((init_type->token.token_number == KW_POINTER && init_type->son->token.token_number == KW_NOSIGN && init_type->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 포인터에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
+                    char * string = lexval_finder(init->son->token.token_value);
+                    Symbol_info * str_symbol = string_to_symbol(string);
+                    current_result_tree->brother = node_maker(NULL, NULL, SEM_SYMBOL, str_symbol->id);
+                } else {
+                    printf("오류: 단일 초기화자가 와야 하는 자리에 잘못된 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
                 }
-
             }
             
-            counting_init++;
             current_result_tree = current_result_tree->brother;
-        }
-    }
 
-    Node * n = node_maker(result_tree->brother, NULL, NT_INIT, 0);
-    free(result_tree);
-    return n;
+            if (init->brother != NULL) {
+                init = init->brother;
+            } else break;
+        }
+        
+        if (counting_init > atoi(lexval_finder(type->token.token_value))) {
+            printf("오류: 배열이 받을 수 있는 초기화보다 많은 init으로 초기화를 시도하고 있습니다. 종료합니다.\n");
+            exit(1);
+        } else {
+            while (counting_init != atoi(lexval_finder(type->token.token_value))) {
+
+                if (init_type->token.token_number == TYPE_ARRAY || init_type->token.token_number == KW_STRUCT) {
+                    Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
+                    current_result_tree->brother = static_init_type_checker(init_type, empty_init);
+                    free(empty_init);
+                    
+                } else {
+                    if (init_type->token.token_number == KW_SIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (init_type->token.token_number == KW_UNSIGNED) {
+                        if (init_type->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (init_type->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (init_type->token.token_number == KW_POINTER) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    } else if (init_type->brother->token.token_number == KW_CHAR) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    }
+
+                }
+                
+                counting_init++;
+                current_result_tree = current_result_tree->brother;
+            }
+        }
+
+        Node * n = node_maker(result_tree->brother, NULL, NT_INIT, 0);
+        free(result_tree);
+        return n;
+
+    } else if (type->token.token_number == KW_STRUCT) {
+        Node * init = init_tree->son;
+        Str_mem_info * member = struct_finder_from_struct_id(type->token.token_value)->members;
+        Node * result_tree = node_maker(NULL, NULL, NT_INIT, 0);
+        Node * current_result_tree = result_tree;
+        int counting_init = 0;
+
+        while (init != NULL) {
+            if (member == NULL) {
+                printf("오류: 구조체의 멤버보다 많은 초기화자로 초기화를 시도하고 있습니다. 종료합니다.\n");
+                exit(1);
+            }
+
+            counting_init++;
+            if (member->type_tree->token.token_number == TYPE_ARRAY) {
+
+                if ((member->type_tree->token.token_number == TYPE_ARRAY && member->type_tree->son->brother != NULL && member->type_tree->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열인 경우. 문자열을 ascii 배열로 바꾼다.
+                    char * string = lexval_finder(init->son->token.token_value);
+                    Node * new_init = string_to_init(string);
+                                    
+                    tree_malloc_cleaner(init->son);
+                    init->son = new_init->son;
+                    init->token.token_number = new_init->token.token_number;
+                    init->token.token_value = new_init->token.token_value;
+
+                    free(new_init);
+                } 
+
+                if (init->token.token_number == NT_INIT) {
+                    current_result_tree->brother = static_init_type_checker(member->type_tree, init);
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+            } else if (member->type_tree->token.token_number == KW_STRUCT) {
+                if (init->token.token_number == NT_INIT) {
+                    current_result_tree->brother = static_init_type_checker(member->type_tree, init);
+                } else {
+                    printf("오류: 복합 초기화자가 와야 하는 자리에 단일 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+            } else {
+                if (init->token.token_number == NUM_INT || init->token.token_number == NUM_UINT || init->token.token_number == NUM_LONG || init->token.token_number == NUM_ULONG) {
+                    if(member->type_tree->token.token_number == KW_POINTER && atoi(lexval_finder(init->token.token_value)) != 0) {
+                        printf("오류: 포인터에 널 포인트 초기값이 아닌 정수를 대입하려 시도하고 있습니다. 종료합니다.\n");
+                        exit(1);
+                    }
+                    
+                    char cut_val[12];
+                    snprintf(cut_val, sizeof(cut_val), "%d", value_cut_typesize(atoi(lexval_finder(init->token.token_value)), member->type_tree));
+                    int cut_val_lex = lexval_manager(cut_val);
+
+                    if (member->type_tree->token.token_number == KW_SIGNED) {
+                        if (member->type_tree->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        }
+                    } else if (member->type_tree->token.token_number == KW_UNSIGNED) {
+                        if (member->type_tree->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                        }
+                    } else if (member->type_tree->token.token_number == KW_POINTER) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                    } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, cut_val_lex);
+                    }
+                } else if ((member->type_tree->token.token_number == KW_POINTER && member->type_tree->son->token.token_number == KW_NOSIGN && member->type_tree->son->brother->token.token_number == KW_CHAR) && (init->token.token_number == NT_EXP && init->son->token.token_number == STR_CHAR)) {    // 초기값이 문자열이며 char 포인터에 넣는 경우. 문자열을 ascii 배열로 바꾼다.
+                    char * string = lexval_finder(init->son->token.token_value);
+                    Symbol_info * str_symbol = string_to_symbol(string);
+                    current_result_tree->brother = node_maker(NULL, NULL, SEM_SYMBOL, str_symbol->id);
+                } else {
+                    printf("오류: 단일 초기화자가 와야 하는 자리에 잘못된 초기화자가 존재합니다. 종료합니다.\n");
+                    exit(1);
+                }
+            }
+            
+            current_result_tree = current_result_tree->brother;
+
+            if (init->brother != NULL && member->next_mem != NULL) {
+                init = init->brother;
+                member = member->next_mem;
+            } else break;
+        }
+        
+            while (member != NULL) {
+
+                if (member->type_tree->token.token_number == TYPE_ARRAY || member->type_tree->token.token_number == KW_STRUCT) {
+                    Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
+                    current_result_tree->brother = static_init_type_checker(member->type_tree, empty_init);
+                    free(empty_init);
+                    
+                } else {
+                    if (member->type_tree->token.token_number == KW_SIGNED) {
+                        if (member->type_tree->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_LONG, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (member->type_tree->token.token_number == KW_UNSIGNED) {
+                        if (member->type_tree->brother->token.token_number == KW_INT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_UINT, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_LONG) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_ULONG, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_SHORT) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                            current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                        }
+                    } else if (member->type_tree->token.token_number == KW_POINTER) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    } else if (member->type_tree->brother->token.token_number == KW_CHAR) {
+                        current_result_tree->brother = node_maker(NULL, NULL, NUM_INT, lexval_manager("0"));
+                    }
+
+                }
+                
+                counting_init++;
+                current_result_tree = current_result_tree->brother;
+                member = member->next_mem;
+            }
+        
+
+        Node * n = node_maker(result_tree->brother, NULL, NT_INIT, 0);
+        free(result_tree);
+        return n;
+    }
 }
 
 Node * int_promotion (Node * input) {
@@ -1830,7 +2109,7 @@ Node * int_promotion (Node * input) {
 
 void string_arr_to_pointer_checker(Node * type, Node * right_tree) {
     if (type->token.token_number == TYPE_ARRAY) {
-        if (type->son->token.token_number == TYPE_ARRAY) {
+        if (type->son->token.token_number == TYPE_ARRAY || type->son->token.token_number == KW_STRUCT) {
             Node * rt_son = right_tree->son;
             while (rt_son != NULL) {
                 string_arr_to_pointer_checker(type->son, rt_son);
@@ -1846,6 +2125,18 @@ void string_arr_to_pointer_checker(Node * type, Node * right_tree) {
             right_tree->token.token_value = new_init->token.token_value;
 
             free(new_init);
+        }
+    } else if (type->token.token_number == KW_STRUCT && right_tree->token.token_number == NT_INIT) {
+        Str_mem_info * member = struct_finder_from_struct_id(type->token.token_value)->members;
+        Node * rt_son = right_tree->son;
+        while (member != NULL && rt_son != NULL) {
+            Node * member_type = member->type_tree;
+            if (member_type->token.token_number == TYPE_ARRAY || member_type->token.token_number == KW_STRUCT) {
+                string_arr_to_pointer_checker(member_type, rt_son);
+            } 
+
+            member = member->next_mem;
+            rt_son = rt_son->brother;
         }
     }
 }
@@ -2550,7 +2841,7 @@ void ident_symbolizer(Node * node) {
             
         } else if (node->son->token.token_number == OP_DECLR) {
             if (node->son->brother->brother->token.token_number == NT_INIT) {
-                if (node->son->brother->son->son->token.token_number != TYPE_ARRAY) {
+                if (node->son->brother->son->son->token.token_number != TYPE_ARRAY && node->son->brother->son->son->token.token_number != KW_STRUCT) {
                     printf("오류: 배열이 아닌 변수의 초기화값으로 복합 초기화자가 왔습니다. 종료합니다.\n");
                     exit(1);
                 }
@@ -2788,7 +3079,7 @@ void ident_symbolizer(Node * node) {
         } else if (node->son->token.token_number == OP_DEREFER) {
             printf("DEREFER!!!!!!!!!!!!!!!!! :%d\n\n\n\n\n", node->son->brother->son->son->token.token_number);
             if (node->son->brother->son->son->token.token_number == KW_POINTER) {
-                if (type_tree_size(node->son->brother->son->son->son) == 0) {
+                if (node->son->brother->son->son->son->token.token_number == KW_VOID) {
                     printf("VOID를 가리키는 포인터의 dereference를 사용 시도하고 있습니다. 종료합니다.\n");
                     exit(1);
                 }
@@ -2904,7 +3195,10 @@ void ident_symbolizer(Node * node) {
             }
         }
 
-        if (node->token.token_value != 1 && node->son->brother->token.token_number != OP_DECLR && node->son->son->token.token_number == TYPE_ARRAY) {  // 배열을 자동으로 포인터로 변환.
+        if (node->son->son->token.token_number == KW_STRUCT && type_tree_size(node->son->son) == 0 && node->token.token_value != 1) {
+            printf("오류: 정의되지 않은 구조체를 가리키는 포인터의 dereference를 사용 시도하고 있습니다. 종료합니다.\n");
+            exit(1);
+        } else if (node->token.token_value != 1 && node->son->brother->token.token_number != OP_DECLR && node->son->son->token.token_number == TYPE_ARRAY) {  // 배열을 자동으로 포인터로 변환.
             printf("ARRAY to POINTER :%d\n\n\n\n\n", node->son->brother->token.token_number);
             
             Node * type = node_maker(node_maker(copy_tree(node->son->son->son), NULL, KW_POINTER, 0), NULL, SEM_TYPE, 0);
