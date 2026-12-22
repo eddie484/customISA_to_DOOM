@@ -206,7 +206,9 @@
 #define TAG_GET_ADDR    324
 #define TAG_LOAD        325
 #define TAG_STORE       326
-#define TAG_COPY_OFFSET 327
+#define TAG_LOAD_WITH_OFFSET    327
+#define TAG_STORE_WITH_OFFSET   328
+#define TAG_MEMBER_POS  329
 
 #define NUM_IMM         349
 #define TYPE_BYTEWIDTH  350
@@ -435,6 +437,8 @@ extern int char_to_ascii (char * val);
 extern void node_token_changer(Node * node_A, Node * node_B);
 extern void node_son_changer(Node * node_A, Node * node_B);
 extern void node_brother_changer(Node * node_A, Node * node_B);
+extern Struct_info * struct_finder_from_struct_id(int struct_id);
+Str_mem_info * member_finder_from_struct_using_member_name(Struct_info * str, int member_name);
 
 
 

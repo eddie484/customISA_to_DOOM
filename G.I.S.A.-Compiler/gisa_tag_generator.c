@@ -58,7 +58,6 @@ Node * tag_nt_param_list(Node * ast);
 Node * tag_nt_block(Node * ast, int temp_in_rA, int temp_in_rB);
 Node * tag_nt_instr(Node * ast, int temp_in_rA, int temp_in_rB);
 Node * tag_nt_instr_interpret_load(Node * ast, int temp_in_rA, int temp_in_rB);
-Node * tag_derefer_load(Node * val);
 Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB);
 Node * tag_nt_init (Node * node, int dst, int offset, int temp_in_rA, int temp_in_rB);
 Node * line_op_logic_not(Node * ast, int temp_in_rA, int temp_in_rB);
@@ -129,7 +128,7 @@ Node * type_regulation(Node * node) {
     } else if (node->token.token_number == KW_VOID) {
         node->token.token_number = TYPE_VOID;
         node->token.token_value = 0;
-    } else if (((node->token.token_number == TYPE_BYTEWIDTH || node->token.token_number == TYPE_FUNC || node->token.token_number == TYPE_VOID) && node->brother == NULL) || ((node->token.token_number == KW_UNSIGNED || node->token.token_number == KW_SIGNED) && node->brother != NULL) || node->token.token_number == TYPE_ARRAY) {
+    } else if (((node->token.token_number == TYPE_BYTEWIDTH || node->token.token_number == TYPE_FUNC || node->token.token_number == TYPE_VOID) && node->brother == NULL) || ((node->token.token_number == KW_UNSIGNED || node->token.token_number == KW_SIGNED) && node->brother != NULL) || node->token.token_number == TYPE_ARRAY || node->token.token_number == KW_STRUCT) {
         
     } else {
         printf("오류: 잘못 정의된 타입트리입니다.\n");
@@ -165,7 +164,9 @@ Node * type_regulation(Node * node) {
 }
 
 int type_size(Node * node, int size) {
-    size += node->token.token_value;
+    if (node->token.token_number == KW_STRUCT) size += struct_finder_from_struct_id(node->token.token_value)->size;
+    else size += node->token.token_value;
+
     if (node->token.token_number == KW_POINTER) return size;
     if (node->son != NULL) size = type_size(node->son, size);
     if (node->brother != NULL) size = type_size(node->brother, size);
@@ -180,8 +181,8 @@ Node * tag_nt_cast(Node * ast, int temp_in_rA, int temp_in_rB) {
     Node * original_type = ast->son->brother->son->son;
     Node * casting_instr;
 
-    int casting_type_size = (casting_type->token.token_number == KW_POINTER) ? 4 : (casting_type->token.token_number == TYPE_VOID) ? 0 : casting_type->brother->token.token_value;
-    int original_type_size = (original_type->token.token_number == KW_POINTER) ? 4 : (original_type->token.token_number == TYPE_VOID) ? 0 : original_type->brother->token.token_value;
+    int casting_type_size = (casting_type->token.token_number == KW_POINTER) ? 4 : (casting_type->token.token_number == TYPE_VOID) ? 0 : (casting_type->token.token_number == KW_STRUCT) ? struct_finder_from_struct_id(casting_type->token.token_value)->size : casting_type->brother->token.token_value;
+    int original_type_size = (original_type->token.token_number == KW_POINTER) ? 4 : (original_type->token.token_number == TYPE_VOID) ? 0 : (original_type->token.token_number == KW_STRUCT) ? struct_finder_from_struct_id(original_type->token.token_value)->size : original_type->brother->token.token_value;
 
 
     if (compare_tree(casting_type, original_type) == 1) {
@@ -446,27 +447,39 @@ Node * tag_nt_instr(Node * ast, int temp_in_rA, int temp_in_rB){
 }
 
 Node * tag_nt_instr_interpret_load(Node * ast, int temp_in_rA, int temp_in_rB) {
-    Node * n = tag_nt_instr_interpreting(ast, temp_in_rA, temp_in_rB);
-    n = tag_derefer_load(n);
-    return n;
-}
+    Node * n1 = tag_nt_instr_interpreting(ast, temp_in_rA, temp_in_rB);
 
-Node * tag_derefer_load(Node * val) {
     Node * n;
-    if (val->token.token_number == TAG_DEREFER) {
-        Node * val_case = val;
-        val = val->son;
-        free(val_case);
-        Node * load_node = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(symbol_finder_from_symbol_id(val->token.token_value)->type_tree->son), TAG_TEMP, 0, TAG_TEMP, val->token.token_value);
+    if (n1->token.token_number == TAG_DEREFER) {
+        Node * n1_case = n1;
+        n1 = n1->son;
+        free(n1_case);
+        Node * load_node = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->token.token_value);
         load_node->token.token_value = load_node->son->brother->token.token_value;
-        val->brother = load_node;
-        n = node_maker(val, NULL, TAG_LINE_SET, load_node->token.token_value);
+        n1->brother = load_node;
+        n = node_maker(n1, NULL, TAG_LINE_SET, load_node->token.token_value);
+    } else if (n1->token.token_number == TAG_MEMBER_POS) {
+        Node * n1_case = n1;
+        n1 = n1->son;
+        free(n1_case);
+
+        char offset[12];
+        snprintf(offset, sizeof(offset), "%d", n1->brother->token.token_value);
+        free(n1->brother);
+
+        Node * load_node = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->token.token_value, NUM_IMM, lexval_manager(offset));
+        load_node->token.token_value = load_node->son->brother->token.token_value;
+        n1->brother = load_node;
+        n = node_maker(n1, NULL, TAG_LINE_SET, load_node->token.token_value);
     } else {
-        n = val;
+        n = n1;
     }
 
     return n;
 }
+
+    
+
 
 
 Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
@@ -634,6 +647,17 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 n1 = n1->son;
                 free(n1_cover);
 
+            } else if (n1->token.token_number == TAG_MEMBER_POS) {
+                char offset_str[12];
+                snprintf(offset_str, sizeof(offset_str), "%d", n1->son->brother->token.token_value);
+
+                n3 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->son->token.token_value, TAG_TEMP, n2->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                n3->token.token_value = n2->token.token_value;
+                Node * n1_cover = n1;
+                n1 = n1->son;
+                free(n1_cover);
+                free(n1->brother);
+
             } else {
                 n3 = line_maker(TAG_MOV, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n2->token.token_value);
                 n3->token.token_value = n3->son->brother->token.token_value;
@@ -695,8 +719,13 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
             int op = (ast->son->brother->token.token_number == OP_PRE_INCRE) ? OP_ADD : OP_SUB;
 
             // 주소를 역참조해 증감시키는 경우
-            if (n1->token.token_number == TAG_DEREFER) {
-                n2 = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->son->token.token_value);   // 주소를 찾아가 저장된 값을 가져와 새 임시변수에 저장한다.
+            if (n1->token.token_number == TAG_DEREFER || n1->token.token_number == TAG_MEMBER_POS) {
+                if (n1->token.token_number == TAG_DEREFER) n2 = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->son->token.token_value);   // 주소를 찾아가 저장된 값을 가져와 새 임시변수에 저장한다.
+                else if (n1->token.token_number == TAG_MEMBER_POS) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
+                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
+                }
                 n2->token.token_value = n2->son->brother->token.token_value;
                 
 
@@ -715,10 +744,17 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 }
                 
                 // 계산한 값을 피연산자가 가리키는 주소에 저장한다.
-                n4 = line_maker(TAG_STORE, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n3->token.token_value);
+
+                if (n1->token.token_number == TAG_DEREFER) n4 = line_maker(TAG_STORE, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n3->token.token_value);
+                else if (n1->token.token_number == TAG_MEMBER_POS) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
+                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
+                }
                 n4->token.token_value = n3->token.token_value;
 
                 // 사용 완료한 Derefer 노드 제거
+                if (n1->token.token_number == TAG_MEMBER_POS) free(n1->son->brother);
                 Node * n1_cover = n1;
                 n1 = n1->son;
                 free(n1_cover);
@@ -759,8 +795,13 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
             int op = (ast->son->brother->token.token_number == OP_POST_INCRE) ? OP_ADD : OP_SUB;
 
             // 주소를 역참조해 증감시키는 경우
-            if (n1->token.token_number == TAG_DEREFER) {
-                n2 = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->son->token.token_value);
+            if (n1->token.token_number == TAG_DEREFER || n1->token.token_number == TAG_MEMBER_POS) {
+                if (n1->token.token_number == TAG_DEREFER) n2 = line_maker(TAG_LOAD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->son->token.token_value);   // 주소를 찾아가 저장된 값을 가져와 새 임시변수에 저장한다.
+                else if (n1->token.token_number == TAG_MEMBER_POS) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
+                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
+                }
                 n2->token.token_value = n2->son->brother->token.token_value;
 
                 if (symbol_finder_from_symbol_id(n2->token.token_value)->type_tree->token.token_number == KW_POINTER) {
@@ -774,8 +815,14 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                     n3->token.token_value = n3->son->brother->token.token_value;
                 }
 
-                n4 = line_maker(TAG_STORE, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n3->token.token_value);
+                if (n1->token.token_number == TAG_DEREFER) n4 = line_maker(TAG_STORE, TAG_TEMP, n1->token.token_value, TAG_TEMP, 0, TAG_TEMP, n3->token.token_value);
+                else if (n1->token.token_number == TAG_MEMBER_POS) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
+                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
+                }
                 n4->token.token_value = n3->token.token_value;
+                if (n1->token.token_number == TAG_MEMBER_POS) free(n1->son->brother);
                 Node * n1_cover = n1;
                 n1 = n1->son;
                 free(n1_cover);
@@ -839,6 +886,24 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 Node * n = node_maker(n1_son, NULL, TAG_LINE_SET, n2->token.token_value);
                 free(n1);
                 return n;
+            } else if (n1->token.token_number == TAG_MEMBER_POS) {
+                int n1_offset = n1->son->brother->token.token_value;
+                char offset[12];
+                snprintf(offset, sizeof(offset), "%d", n1_offset);
+                
+                Node * n1_son = n1->son;
+                Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1_son->token.token_value);
+                n2->token.token_value = n2->son->brother->token.token_value;
+                Node * n3 = line_maker(OP_ADD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n2->token.token_value, NUM_IMM, lexval_manager(offset));
+                n3->token.token_value = n3->son->brother->token.token_value;
+
+                free(n1->son->brother);
+                n1_son->brother = n2;
+                n2->brother = n3;
+
+                Node * n = node_maker(n1_son, NULL, TAG_LINE_SET, n3->token.token_value);
+                free(n1);
+                return n;
             } else {
                 Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->token.token_value);
                 n2->token.token_value = n2->son->brother->token.token_value;
@@ -880,6 +945,73 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
 
             Node * n = node_maker(n1, NULL, TAG_LINE_SET, n1->token.token_value);
             return n;
+
+        } else if (ast->son->brother->token.token_number == NT_DOT) {
+            printf("enter line_nt_dot\n");
+            Node * n1 = tag_nt_instr_interpreting(ast->son->brother->brother, temp_in_rA, temp_in_rB);
+
+            Struct_info * str = struct_finder_from_struct_id(ast->son->brother->brother->son->son->token.token_value);
+            Str_mem_info * member = member_finder_from_struct_using_member_name(str, ast->son->brother->brother->brother->token.token_value);
+            int offset = member->offset;
+
+            
+
+            if (n1->token.token_number == TAG_MEMBER_POS) {
+                n1->son->brother->token.token_value += offset;
+                return n1;
+            } else if (n1->token.token_number == TAG_DEREFER) {
+                Node * n1_content = n1->son;
+                free(n1);
+
+                Node * pointer_type = node_maker(ast->son->son, NULL, KW_POINTER, 0);
+                int n2_temp_id = temp_registration(pointer_type);
+                free (pointer_type);
+
+                char n2_offset[12];
+                snprintf(n2_offset, sizeof(n2_offset), "%d", offset);
+
+                Node * n2 = line_maker(OP_ADD, TAG_TEMP, n2_temp_id, TAG_TEMP, n1_content->token.token_value, NUM_IMM, lexval_manager(n2_offset));
+                n2->token.token_value = n2->son->brother->token.token_value;
+
+                n1_content->brother = n2;
+
+                Node * n = node_maker(n1_content, NULL, TAG_LINE_SET, n2->token.token_value);
+                Node * n_d = node_maker(n, NULL, TAG_DEREFER, n->token.token_value);
+                return n_d;
+            } else {
+                Node * n2 = node_maker(NULL, NULL, TAG_NOP, offset);
+                n1->brother = n2;
+                Node * n = node_maker(n1, NULL, TAG_MEMBER_POS, n1->token.token_value);
+                return n;
+            }
+
+            
+
+            
+        } else if (ast->son->brother->token.token_number == NT_ARROW) {
+            printf("enter line_nt_arrow\n");
+            
+            Node * n1 = tag_nt_instr_interpret_load(ast->son->brother->brother, temp_in_rA, temp_in_rB);
+
+            Struct_info * str = struct_finder_from_struct_id(ast->son->brother->brother->son->son->son->token.token_value);
+            Str_mem_info * member = member_finder_from_struct_using_member_name(str, ast->son->brother->brother->brother->token.token_value);
+            int offset = member->offset;
+
+            Node * pointer_type = node_maker(ast->son->son, NULL, KW_POINTER, 0);
+            int n2_temp_id = temp_registration(pointer_type);
+            free (pointer_type);
+                
+            char n2_offset[12];
+            snprintf(n2_offset, sizeof(n2_offset), "%d", offset);
+
+            Node * n2 = line_maker(OP_ADD, TAG_TEMP, n2_temp_id, TAG_TEMP, n1->token.token_value, NUM_IMM, lexval_manager(n2_offset));
+            n2->token.token_value = n2->son->brother->token.token_value;
+
+            n1->brother = n2;
+
+            Node * n = node_maker(n1, NULL, TAG_LINE_SET, n2->token.token_value);
+            Node * n_d = node_maker(n, NULL, TAG_DEREFER, n->token.token_value);
+            return n_d;
 
         // Symbol일 경우
         } else if (ast->son->brother->token.token_number == SEM_SYMBOL) {
@@ -1097,36 +1229,71 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
 
 Node * tag_nt_init (Node * node, int dst, int offset, int temp_in_rA, int temp_in_rB)
 {
-    int init_count = atoi(lexval_finder(node->son->son->token.token_value));
-    Node * cur_init = node->son->brother;
+    if (node->son->son->token.token_number == TYPE_ARRAY) {
+        int init_count = atoi(lexval_finder(node->son->son->token.token_value));
+        Node * cur_init = node->son->brother;
 
-    Node * tag_tree = node_maker(NULL, NULL, TAG_LINE_SET, 0);
-    Node * cur_tagtree = tag_tree;
+        Node * tag_tree = node_maker(NULL, NULL, TAG_LINE_SET, 0);
+        Node * cur_tagtree = tag_tree;
 
-    for (int i = 0; i < init_count; i++) {
-        int cur_offset = offset + type_tree_size(node->son->son->son) * i;
-        if (cur_init->token.token_number == NT_INIT) {
-            cur_tagtree->brother = tag_nt_init(cur_init, dst, cur_offset, temp_in_rA, temp_in_rB);
-        } else {
-            Node * single_init = tag_nt_instr_interpret_load(cur_init, temp_in_rA, temp_in_rB);
-            char offset_str[12];
-            snprintf(offset_str, sizeof(offset_str), "%d", cur_offset);
-            Node * copy_offser_line = line_maker(TAG_COPY_OFFSET, TAG_TEMP, single_init->token.token_value, TAG_TEMP, dst, NUM_IMM, lexval_manager(offset_str));
-            single_init->brother = copy_offser_line;
+        for (int i = 0; i < init_count; i++) {
+            int cur_offset = offset + type_tree_size(node->son->son->son) * i;
+            if (cur_init->token.token_number == NT_INIT || cur_init->token.token_number == KW_STRUCT) {
+                cur_tagtree->brother = tag_nt_init(cur_init, dst, cur_offset, temp_in_rA, temp_in_rB);
+            } else {
+                Node * single_init = tag_nt_instr_interpret_load(cur_init, temp_in_rA, temp_in_rB);
+                char offset_str[12];
+                snprintf(offset_str, sizeof(offset_str), "%d", cur_offset);
+                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                single_init->brother = copy_offser_line;
 
-            cur_tagtree->brother = node_maker(single_init, NULL, TAG_LINE_SET, 0);
+                cur_tagtree->brother = node_maker(single_init, NULL, TAG_LINE_SET, 0);
+            }
+
+            cur_init = cur_init->brother;
+            cur_tagtree = cur_tagtree->brother;
         }
 
-        cur_init = cur_init->brother;
-        cur_tagtree = cur_tagtree->brother;
+        cur_tagtree = tag_tree->brother;
+        free(tag_tree);
+
+        Node * n = node_maker(cur_tagtree, NULL, TAG_LINE_SET, 0);
+
+        return n;
+    } else if (node->son->son->token.token_number == KW_STRUCT) {
+        Node * cur_init = node->son->brother;
+
+        Node * tag_tree = node_maker(NULL, NULL, TAG_LINE_SET, 0);
+        Node * cur_tagtree = tag_tree;
+        Str_mem_info * cur_member = struct_finder_from_struct_id(node->son->son->token.token_value)->members;
+
+        while (cur_member != NULL) {
+            int cur_offset = offset + cur_member->offset;
+            if (cur_init->token.token_number == NT_INIT || cur_init->token.token_number == KW_STRUCT) {
+                cur_tagtree->brother = tag_nt_init(cur_init, dst, cur_offset, temp_in_rA, temp_in_rB);
+            } else {
+                Node * single_init = tag_nt_instr_interpret_load(cur_init, temp_in_rA, temp_in_rB);
+                char offset_str[12];
+                snprintf(offset_str, sizeof(offset_str), "%d", cur_offset);
+                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                single_init->brother = copy_offser_line;
+
+                cur_tagtree->brother = node_maker(single_init, NULL, TAG_LINE_SET, 0);
+            }
+
+            cur_init = cur_init->brother;
+            cur_member = cur_member->next_mem;
+            cur_tagtree = cur_tagtree->brother;
+        }
+
+        cur_tagtree = tag_tree->brother;
+        free(tag_tree);
+
+        Node * n = node_maker(cur_tagtree, NULL, TAG_LINE_SET, 0);
+
+        return n;
     }
-
-    cur_tagtree = tag_tree->brother;
-    free(tag_tree);
-
-    Node * n = node_maker(cur_tagtree, NULL, TAG_LINE_SET, 0);
-
-    return n;
+    
 }
 
 
