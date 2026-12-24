@@ -387,6 +387,110 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             Node * n = node_maker(n1, NULL, ASM_LINE_SET, tag->token.token_value);
 
             return n;
+        } else if (tag->son->token.token_number == TAG_MOV) {
+            int src_temp = tag->son->brother->brother->brother->token.token_value;
+            int src_type = tag->son->brother->brother->brother->token.token_number;
+            int dst_temp = tag->son->brother->token.token_value;
+            int dst_type = tag->son->brother->token.token_number;
+            Symbol_info * dst_symbol = symbol_finder_from_symbol_id(dst_temp);
+            int dst_size = dst_symbol->size;
+            int offset_size = 0;
+
+            Node * n1;
+
+            if (dst_symbol->type_tree->token.token_number != KW_STRUCT) {
+                n1 = line_maker(ASM_MOV, dst_type, dst_temp, TAG_TEMP, 0, src_type, src_temp);
+                n1->token.token_value = tag->token.token_value;
+                
+                return n1;
+                
+            } else {
+                Node * n = node_maker(NULL, NULL, ASM_LINE_SET, tag->token.token_value);
+                Node * cur_line = n;
+
+                while (dst_size >= 4) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_4 = line_maker(ASM_LDR, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset));
+                    ldr_4->token.token_value = ldr_4->son->brother->token.token_value;
+                    Node * str_4 = line_maker(ASM_STR, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset));
+                    str_4->token.token_value = str_4->son->brother->token.token_value;
+
+                    dst_size -= 4;
+                    offset_size += 4;
+
+                    cur_line->brother = ldr_4;
+                    ldr_4->brother = str_4;
+                    cur_line = str_4;
+                }
+
+                while (dst_size >= 2) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_2 = line_maker(ASM_LDRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset));
+                    ldr_2->token.token_value = ldr_2->son->brother->token.token_value;
+                    Node * str_2 = line_maker(ASM_STRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset));
+                    str_2->token.token_value = str_2->son->brother->token.token_value;
+
+                    dst_size -= 2;
+                    offset_size += 2;
+
+                    cur_line->brother = ldr_2;
+                    ldr_2->brother = str_2;
+                    cur_line = str_2;
+                }
+
+                while (dst_size >= 1) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_1 = line_maker(ASM_LDRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset));
+                    ldr_1->token.token_value = ldr_1->son->brother->token.token_value;
+                    Node * str_1 = line_maker(ASM_STRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset));
+                    str_1->token.token_value = str_1->son->brother->token.token_value;
+
+                    dst_size -= 1;
+                    offset_size += 1;
+
+                    cur_line->brother = ldr_1;
+                    ldr_1->brother = str_1;
+                    cur_line = str_1;
+                }
+
+                n->son = n->brother;
+                n->brother = NULL;
+
+                return n;
+
+                /*Node * pointer_type = node_maker(node_maker(NULL, node_maker(NULL, NULL, KW_INT, 0), KW_UNSIGNED, 0), KW_POINTER, 0);
+                Node * src_addr = line_maker(ASM_MOV, TAG_TEMP, temp_registration(pointer_type), TAG_TEMP, 0, TAG_TEMP_POINTER, src_temp);
+                src_addr->token.token_value = src_addr->son->brother->token.token_value;
+                Node * dst_addr = line_maker(ASM_MOV, TAG_TEMP, temp_registration(pointer_type), TAG_TEMP, 0, TAG_TEMP_POINTER, dst_temp);
+                dst_addr->token.token_value = dst_addr->son->brother->token.token_value;
+
+                while (dst_size >= 4) {
+                    Node * mov_4 = line_maker(ASM_MOV, TAG_TEMP, dst_addr->token.token_value, TAG_TEMP, 0, TAG_TEMP, src_addr->token.token_value);
+                    Node * src_add_4 = line_maker(ASM_ADD, TAG_TEMP, src_addr->token.token_value, TAG_TEMP, src_addr->token.token_value, NUM_IMM, lexval_manager("4"));
+                    Node * dst_add_4 = line_maker(ASM_ADD, TAG_TEMP, dst_addr->token.token_value, TAG_TEMP, dst_addr->token.token_value, NUM_IMM, lexval_manager("4"));
+                    dst_size -= 4;
+                }*/
+            }
+
+
+            /*Symbol_info * addr_symbol = symbol_finder_from_symbol_id(dst_temp);
+
+            Node * n1;
+            if ((src_temp < temp_count && src_temp >= 1) && (addr_symbol->init_option != 0)) {
+                n1 = line_maker(ASM_MOV, tag->son->brother->token.token_number, dst_temp, TAG_TEMP, 0, ASM_DATA_AREA, src_temp);
+            } else {
+                char str[12];
+                temp_loc_alloc(addr_symbol, str);
+
+                n1 = line_maker(ASM_ADD, tag->son->brother->token.token_number, dst_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            }
+            return n1;*/
         } else if (tag->son->token.token_number == TAG_LOAD) {
             int temp_val = tag->son->brother->brother->brother->token.token_value;
             int result_val = tag->son->brother->token.token_value;
@@ -412,7 +516,7 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
                     n = line_maker(ASM_LDRSB, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 }
             }
-
+            n->token.token_value = tag->token.token_value;
 
             return n;
         } else if (tag->son->token.token_number == TAG_STORE) {
@@ -420,7 +524,6 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             int saved_val = tag->son->brother->brother->brother->token.token_value;
             int temp_type = tag->son->brother->token.token_number;
             int saved_type = tag->son->brother->brother->brother->token.token_number;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
             Symbol_info * saved_symbol = symbol_finder_from_symbol_id(saved_val);
 
             Node * n;
@@ -431,7 +534,7 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             } else if (saved_symbol->size == 1) {
                 n = line_maker(ASM_STRB, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
             }
-            
+            n->token.token_value = tag->token.token_value;            
 
             return n;
         } else if (tag->son->token.token_number == TAG_STORE_WITH_OFFSET) {
@@ -453,6 +556,40 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             } else if (input_size == 1) {
                 n1 = line_maker(ASM_STRB, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
             }
+            n1->token.token_value = tag->token.token_value;
+
+            return n1;
+            
+        } else if (tag->son->token.token_number == TAG_LOAD_WITH_OFFSET) {
+            int input_base_temp = tag->son->brother->brother->token.token_value;
+            int input_base_type = tag->son->brother->brother->token.token_number;
+            
+            int offset_lexval = tag->son->brother->brother->brother->token.token_value;
+
+            int dst_temp = tag->son->brother->token.token_value;
+            int dst_type = tag->son->brother->token.token_number;
+            Symbol_info * dst_symbol = symbol_finder_from_symbol_id(dst_temp);
+            int dst_size = dst_symbol->size;
+            
+            Node * n1;
+            if (dst_symbol->type_tree->token.token_number == KW_UNSIGNED || dst_symbol->type_tree->token.token_number == KW_POINTER) {
+                if (dst_size == 4) {
+                    n1 = line_maker(ASM_LDR, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                } else if (dst_size == 2) {
+                    n1 = line_maker(ASM_LDRH, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                } else if (dst_size == 1) {
+                    n1 = line_maker(ASM_LDRB, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                }
+            } else if (dst_symbol->type_tree->token.token_number == KW_SIGNED) {
+                if (dst_size == 4) {
+                    n1 = line_maker(ASM_LDR, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                } else if (dst_size == 2) {
+                    n1 = line_maker(ASM_LDRSH, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                } else if (dst_size == 1) {
+                    n1 = line_maker(ASM_LDRSB, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                }
+            }
+            n1->token.token_value = tag->token.token_value;
 
             return n1;
             
@@ -467,9 +604,9 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             x1->brother = x2;
 
             switch (tag->son->token.token_number) {
-                case TAG_MOV:
+                /*case TAG_MOV:
                     x1->token.token_number = ASM_MOV;
-                    break;
+                    break;*/
                     
                 case OP_TILDE:
                     x1->token.token_number = ASM_NOT;
@@ -688,20 +825,7 @@ void asm_pass2_temp_to_stack(Node * node) {
 
                 Node * original_line_node = load_temp_to_reg(temp_val, 1);
                 
-                Node * son = original_line_node->son;
-
-                original_line_node->son = node->son;
-                original_line_node->brother = node->brother;
-                original_line_node->token.token_number = node->token.token_number;
-                original_line_node->token.token_value = node->token.token_value;
-
-                node->son = son;
-                node->brother = original_line_node;
-                node->token.token_number = ASM_LINE;
-                node->token.token_value = 0;
-
-                original_line_node->son->brother->token.token_number = ASM_REGISTER;
-                original_line_node->son->brother->token.token_value = 1;
+                temp_to_reg_node_connector(node, original_line_node, 1);
 
                 node_for_rA = original_line_node;
             } else {   // rD가 값을 저장하는 역할을 하는 경우
@@ -744,7 +868,6 @@ void asm_pass2_temp_to_stack(Node * node) {
         // rA가 임시변수일 경우
         if (node_for_rA->son->brother->brother->token.token_number == TAG_TEMP && node_for_rA->son->brother->brother->token.token_value != 0) { // rA
             int temp_val = node_for_rA->son->brother->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
             Node * original_line_node = load_temp_to_reg(temp_val, 2);
 
@@ -755,7 +878,6 @@ void asm_pass2_temp_to_stack(Node * node) {
         // rA가 임시변수 포인터일 경우
         } else if (node_for_rA->son->brother->brother->token.token_number == TAG_TEMP_POINTER && node_for_rA->son->brother->brother->token.token_value != 0) { // rA
             int temp_val = node_for_rA->son->brother->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
             Node * original_line_node = read_temp_pointer(temp_val, 2);
 
@@ -767,7 +889,6 @@ void asm_pass2_temp_to_stack(Node * node) {
         // rB가 임시변수일 경우
         if (node_for_rB->son->brother->brother->brother->token.token_number == TAG_TEMP && node_for_rB->son->brother->brother->brother->token.token_value != 0) { // rB
             int temp_val = node_for_rB->son->brother->brother->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
             Node * original_line_node = load_temp_to_reg(temp_val, 3);
             
@@ -776,7 +897,6 @@ void asm_pass2_temp_to_stack(Node * node) {
         // rB가 임시변수 포인터일 경우
         } else if (node_for_rB->son->brother->brother->brother->token.token_number == TAG_TEMP_POINTER && node_for_rB->son->brother->brother->brother->token.token_value != 0) { // rB
             int temp_val = node_for_rB->son->brother->brother->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
             Node * original_line_node = read_temp_pointer(temp_val, 3);
             

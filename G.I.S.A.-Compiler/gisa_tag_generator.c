@@ -467,7 +467,7 @@ Node * tag_nt_instr_interpret_load(Node * ast, int temp_in_rA, int temp_in_rB) {
         snprintf(offset, sizeof(offset), "%d", n1->brother->token.token_value);
         free(n1->brother);
 
-        Node * load_node = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->token.token_value, NUM_IMM, lexval_manager(offset));
+        Node * load_node = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP_POINTER, n1->token.token_value, NUM_IMM, lexval_manager(offset));
         load_node->token.token_value = load_node->son->brother->token.token_value;
         n1->brother = load_node;
         n = node_maker(n1, NULL, TAG_LINE_SET, load_node->token.token_value);
@@ -724,7 +724,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 else if (n1->token.token_number == TAG_MEMBER_POS) {
                     char offset[12];
                     snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
-                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
+                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP_POINTER, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
                 }
                 n2->token.token_value = n2->son->brother->token.token_value;
                 
@@ -800,7 +800,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 else if (n1->token.token_number == TAG_MEMBER_POS) {
                     char offset[12];
                     snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
-                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
+                    n2 = line_maker(TAG_LOAD_WITH_OFFSET, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP_POINTER, n1->son->token.token_value, NUM_IMM, lexval_manager(offset));
                 }
                 n2->token.token_value = n2->son->brother->token.token_value;
 
