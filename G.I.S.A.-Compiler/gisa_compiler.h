@@ -209,6 +209,7 @@
 #define TAG_LOAD_WITH_OFFSET    327
 #define TAG_STORE_WITH_OFFSET   328
 #define TAG_MEMBER_POS  329
+#define TAG_TEMP_POINTER    330
 
 #define NUM_IMM         349
 #define TYPE_BYTEWIDTH  350

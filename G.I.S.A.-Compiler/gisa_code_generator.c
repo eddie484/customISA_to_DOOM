@@ -390,114 +390,72 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
         } else if (tag->son->token.token_number == TAG_LOAD) {
             int temp_val = tag->son->brother->brother->brother->token.token_value;
             int result_val = tag->son->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
+            int temp_type = tag->son->brother->brother->brother->token.token_number;
+            int result_type = tag->son->brother->token.token_number;
             Symbol_info * result_symbol = symbol_finder_from_symbol_id(result_val);
-            Node * n1;
 
-            if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {   // static/전역 변수일 경우
-                n1 = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-            } else {    // 일반 변수일 경우
-                char str[12];
-                temp_loc_alloc(temp_symbol, str);
-
-                n1 = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            }
-
-            Node * n2;
+            Node * n;
             if (result_symbol->type_tree->token.token_number == KW_UNSIGNED || result_symbol->type_tree->token.token_number == KW_POINTER) {
                 if (result_symbol->size == 4) {
-                    n2 = line_maker(ASM_LDR, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDR, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 } else if (result_symbol->size == 2) {
-                    n2 = line_maker(ASM_LDRH, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDRH, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 } else if (result_symbol->size == 1) {
-                    n2 = line_maker(ASM_LDRB, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDRB, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 }
             } else if (result_symbol->type_tree->token.token_number == KW_SIGNED) {
                 if (result_symbol->size == 4) {
-                    n2 = line_maker(ASM_LDR, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDR, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 } else if (result_symbol->size == 2) {
-                    n2 = line_maker(ASM_LDRSH, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDRSH, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 } else if (result_symbol->size == 1) {
-                    n2 = line_maker(ASM_LDRSB, tag->son->brother->token.token_number, tag->son->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                    n = line_maker(ASM_LDRSB, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
                 }
             }
 
-            n1->brother = n2;
-
-            Node * n = node_maker(n1, NULL, ASM_LINE_SET, tag->token.token_value);
 
             return n;
         } else if (tag->son->token.token_number == TAG_STORE) {
             int temp_val = tag->son->brother->token.token_value;
             int saved_val = tag->son->brother->brother->brother->token.token_value;
+            int temp_type = tag->son->brother->token.token_number;
+            int saved_type = tag->son->brother->brother->brother->token.token_number;
             Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
             Symbol_info * saved_symbol = symbol_finder_from_symbol_id(saved_val);
 
-            Node * n1;
-            if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
-                n1 = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-            } else {
-                char str[12];
-                temp_loc_alloc(temp_symbol, str);
-
-                n1 = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            }
-
-            Node * n2;
+            Node * n;
             if (saved_symbol->size == 4) {
-                n2 = line_maker(ASM_STR, tag->son->brother->brother->brother->token.token_number, tag->son->brother->brother->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                n = line_maker(ASM_STR, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
             } else if (saved_symbol->size == 2) {
-                n2 = line_maker(ASM_STRH, tag->son->brother->brother->brother->token.token_number, tag->son->brother->brother->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                n = line_maker(ASM_STRH, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
             } else if (saved_symbol->size == 1) {
-                n2 = line_maker(ASM_STRB, tag->son->brother->brother->brother->token.token_number, tag->son->brother->brother->brother->token.token_value, ASM_REGISTER, 2, NUM_IMM, lexval_manager ("0"));
+                n = line_maker(ASM_STRB, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
             }
             
 
-            n1->brother = n2;
-
-            Node * n = node_maker(n1, NULL, ASM_LINE_SET, tag->token.token_value);
-
             return n;
-        } else if (tag->son->token.token_number == TAG_GET_ADDR) {
-            int addr_temp = tag->son->brother->brother->brother->token.token_value;
-            int result_temp = tag->son->brother->token.token_value;
-            Symbol_info * addr_symbol = symbol_finder_from_symbol_id(addr_temp);
-
-            Node * n1;
-            if ((addr_temp < temp_count && addr_temp >= 1) && (addr_symbol->init_option != 0)) {
-                n1 = line_maker(ASM_MOV, tag->son->brother->token.token_number, result_temp, TAG_TEMP, 0, ASM_DATA_AREA, addr_temp);
-            } else {
-                char str[12];
-                temp_loc_alloc(addr_symbol, str);
-
-                n1 = line_maker(ASM_ADD, tag->son->brother->token.token_number, result_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            }
-            return n1;
         } else if (tag->son->token.token_number == TAG_STORE_WITH_OFFSET) {
-            int init_temp = tag->son->brother->brother->token.token_value;
-            int offset_imm = tag->son->brother->brother->brother->token.token_value;
-            int offset_value = atoi(lexval_finder(offset_imm));
-            int arr_var_temp = tag->son->brother->token.token_value;
-            int offset_size = symbol_finder_from_symbol_id(init_temp)->size;
+            int input_temp = tag->son->brother->brother->token.token_value;
+            int input_type = tag->son->brother->brother->token.token_number;
+            int input_size = symbol_finder_from_symbol_id(input_temp)->size;
+            
+            int offset_lexval = tag->son->brother->brother->brother->token.token_value;
 
-            Symbol_info * arr_var_symbol = symbol_finder_from_symbol_id(arr_var_temp);
-            char arr_var[12];
-            temp_loc_alloc(arr_var_symbol, arr_var);
-            int arr_location = -arr_var_symbol->location.location + offset_value;
-
-            char str[12];
-            snprintf(str, sizeof(str), "%d", arr_location);
+            int dst_base_temp = tag->son->brother->token.token_value;
+            int dst_base_type = tag->son->brother->token.token_number;
+            
 
             Node * n1;
-            if (offset_size == 4) {
-                n1 = line_maker(ASM_STR, tag->son->brother->brother->token.token_number, init_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            } else if (offset_size == 2) {
-                n1 = line_maker(ASM_STRH, tag->son->brother->brother->token.token_number, init_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            } else if (offset_size == 1) {
-                n1 = line_maker(ASM_STRB, tag->son->brother->brother->token.token_number, init_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            if (input_size == 4) {
+                n1 = line_maker(ASM_STR, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
+            } else if (input_size == 2) {
+                n1 = line_maker(ASM_STRH, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
+            } else if (input_size == 1) {
+                n1 = line_maker(ASM_STRB, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
             }
 
             return n1;
+            
         } else {
             Node * x4 = node_maker(NULL, NULL, tag->son->brother->brother->brother->token.token_number, tag->son->brother->brother->brother->token.token_value);
             Node * x3 = node_maker(NULL, x4, tag->son->brother->brother->token.token_number, tag->son->brother->brother->token.token_value);
@@ -581,6 +539,10 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
                     x1->token.token_number = ASM_B;
                     break;
                     
+                case TAG_GET_ADDR:
+                    x1->token.token_number = ASM_MOV;
+                    break;
+                    
                 default:
                     x1->token = tag->son->token;
                     break;
@@ -618,6 +580,95 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
 **************************************
 *********************************** */
 
+Node * load_temp_to_reg(int temp_val, int reg_num) {
+    Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
+    Node * original_line_node;
+    if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
+        if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
+            if (temp_symbol->size == 4) {
+                original_line_node = line_maker(ASM_LDR, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            } else if (temp_symbol->size == 2) {
+                original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            } else if (temp_symbol->size == 1) {
+                original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            }
+        } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
+            if (temp_symbol->size == 4) {
+                original_line_node = line_maker(ASM_LDR, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            } else if (temp_symbol->size == 2) {
+                original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            } else if (temp_symbol->size == 1) {
+                original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, reg_num, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
+            }
+        }
+                    
+                    
+    } else {
+        char str[12];
+        temp_loc_alloc(temp_symbol, str);
+
+        if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
+            if (temp_symbol->size == 4) {
+                original_line_node = line_maker(ASM_LDR, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            } else if (temp_symbol->size == 2) {
+                original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            } else if (temp_symbol->size == 1) {
+                original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            }
+        } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
+            if (temp_symbol->size == 4) {
+                original_line_node = line_maker(ASM_LDR, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            } else if (temp_symbol->size == 2) {
+                original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            } else if (temp_symbol->size == 1) {
+                original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+            }
+        }
+                    
+                    
+    }
+
+    return original_line_node;
+}
+
+Node * read_temp_pointer(int temp_val, int reg_num) {
+    Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
+    Node * original_line_node;
+    if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
+        original_line_node = line_maker(ASM_MOV, ASM_REGISTER, reg_num, TAG_TEMP, 0, ASM_DATA_AREA, temp_val);
+                    
+    } else {
+        char str[12];
+        temp_loc_alloc(temp_symbol, str);
+        original_line_node = line_maker(ASM_ADD, ASM_REGISTER, reg_num, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
+
+    }
+
+    return original_line_node;
+}
+
+void temp_to_reg_node_connector(Node * start_node, Node * original_line_node, int reg_num) {
+    Node * son = original_line_node->son;
+
+    original_line_node->son = start_node->son;
+    original_line_node->brother = start_node->brother;
+    original_line_node->token.token_number = start_node->token.token_number;
+    original_line_node->token.token_value = start_node->token.token_value;
+
+    start_node->son = son;
+    start_node->brother = original_line_node;
+    start_node->token.token_number = ASM_LINE;
+    start_node->token.token_value = 0;
+
+    Node * reg_node = original_line_node->son;
+    for (int i = 0; i < reg_num; i++) {
+        reg_node = reg_node->brother;
+    }
+    reg_node->token.token_number = ASM_REGISTER;
+    reg_node->token.token_value = reg_num;
+}
+
+
 void asm_pass2_temp_to_stack(Node * node) {
     if (node->son != NULL) {
         asm_pass2_temp_to_stack(node->son);
@@ -628,57 +679,15 @@ void asm_pass2_temp_to_stack(Node * node) {
     }
 
     if (node->token.token_number == ASM_LINE) {
+        Node * node_for_rA = node;
+
         // rD가 임시 레지스터일 경우
         if (node->son->brother->token.token_number == TAG_TEMP && node->son->brother->token.token_value != 0) { // rD
             int temp_val = node->son->brother->token.token_value;
-            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
             if (node->son->token.token_number == ASM_STR || node->son->token.token_number == ASM_STRB || node->son->token.token_number == ASM_STRH) {   // rD가 값을 불러오는 역할을 하는 경우
 
-                Node * original_line_node;
-                if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
-                    if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                        if (temp_symbol->size == 4) {
-                            original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 2) {
-                            original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 1) {
-                            original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        }
-                    } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                        if (temp_symbol->size == 4) {
-                            original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 2) {
-                            original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 1) {
-                            original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 1, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        }
-                    }
-                    
-                    
-                } else {
-                    char str[12];
-                    temp_loc_alloc(temp_symbol, str);
-
-                    if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                        if (temp_symbol->size == 4) {
-                            original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 2) {
-                            original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 1) {
-                            original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        }
-                    } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                        if (temp_symbol->size == 4) {
-                            original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 2) {
-                            original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 1) {
-                            original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 1, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        }
-                    }
-                    
-                    
-                }
+                Node * original_line_node = load_temp_to_reg(temp_val, 1);
+                
                 Node * son = original_line_node->son;
 
                 original_line_node->son = node->son;
@@ -693,8 +702,11 @@ void asm_pass2_temp_to_stack(Node * node) {
 
                 original_line_node->son->brother->token.token_number = ASM_REGISTER;
                 original_line_node->son->brother->token.token_value = 1;
-            } else {   // rD가 값을 저장하는 역할을 하는 경우
 
+                node_for_rA = original_line_node;
+            } else {   // rD가 값을 저장하는 역할을 하는 경우
+                
+                Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
                 Node * store_rD;
                 if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
                     if (temp_symbol->size == 4) {
@@ -727,192 +739,48 @@ void asm_pass2_temp_to_stack(Node * node) {
             
         }
 
+        Node * node_for_rB = node_for_rA;
+
         // rA가 임시변수일 경우
-        if (node->son->brother->brother->token.token_number == TAG_TEMP && node->son->brother->brother->token.token_value != 0) { // rA
-            int temp_val = node->son->brother->brother->token.token_value;
+        if (node_for_rA->son->brother->brother->token.token_number == TAG_TEMP && node_for_rA->son->brother->brother->token.token_value != 0) { // rA
+            int temp_val = node_for_rA->son->brother->brother->token.token_value;
             Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
-            Node * original_line_node;
-            if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
-                if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    }
-                } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 2, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    }
-                }
-                
-                
-            } else {
-                char str[12];
-                temp_loc_alloc(temp_symbol, str);
+            Node * original_line_node = load_temp_to_reg(temp_val, 2);
 
-                if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    }
-                } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 2, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    }
-                }
-                
-                
-            }
-            Node * son = original_line_node->son;
+            temp_to_reg_node_connector(node_for_rA, original_line_node, 2);
 
-            original_line_node->son = node->son;
-            original_line_node->brother = node->brother;
-            original_line_node->token.token_number = node->token.token_number;
-            original_line_node->token.token_value = node->token.token_value;
+            node_for_rB = original_line_node;
 
-            node->son = son;
-            node->brother = original_line_node;
-            node->token.token_number = ASM_LINE;
-            node->token.token_value = 0;
-
-            original_line_node->son->brother->brother->token.token_number = ASM_REGISTER;
-            original_line_node->son->brother->brother->token.token_value = 2;
-
-            // rA가 임시변수이면서, 동시에 rB가 임시변수일 경우
-            if (original_line_node->son->brother->brother->brother->token.token_number == TAG_TEMP && original_line_node->son->brother->brother->brother->token.token_value != 0) { // rB
-                int temp_val = original_line_node->son->brother->brother->brother->token.token_value;
-                Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
-
-                Node * line_ldr_rb;
-                if ((temp_val < temp_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
-                    if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                        if (temp_symbol->size == 4) {
-                            line_ldr_rb = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 2) {
-                            line_ldr_rb = line_maker(ASM_LDRH, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 1) {
-                            line_ldr_rb = line_maker(ASM_LDRB, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        }
-                    } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                        if (temp_symbol->size == 4) {
-                            line_ldr_rb = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 2) {
-                            line_ldr_rb = line_maker(ASM_LDRSH, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        } else if (temp_symbol->size == 1) {
-                            line_ldr_rb = line_maker(ASM_LDRSB, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                        }
-                    }
-                    
-                    
-                } else {
-                    char str[12];
-                    temp_loc_alloc(temp_symbol, str);
-
-                    if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                        if (temp_symbol->size == 4) {
-                            line_ldr_rb = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 2) {
-                            line_ldr_rb = line_maker(ASM_LDRH, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 1) {
-                            line_ldr_rb = line_maker(ASM_LDRB, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } 
-                    } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                        if (temp_symbol->size == 4) {
-                            line_ldr_rb = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 2) {
-                            line_ldr_rb = line_maker(ASM_LDRSH, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } else if (temp_symbol->size == 1) {
-                            line_ldr_rb = line_maker(ASM_LDRSB, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                        } 
-                    }
-                    
-                    
-                }
-
-                node->brother = line_ldr_rb;
-                line_ldr_rb->brother = original_line_node;
-
-                original_line_node->son->brother->brother->brother->token.token_number = ASM_REGISTER;
-                original_line_node->son->brother->brother->brother->token.token_value = 3;
-            }
-
-        // rA가 임시변수가 아니고, rB가 임시변수일 경우
-        } else if (node->son->brother->brother->brother->token.token_number == TAG_TEMP && node->son->brother->brother->brother->token.token_value != 0) { // rB
-            int temp_val = node->son->brother->brother->brother->token.token_value;
+        // rA가 임시변수 포인터일 경우
+        } else if (node_for_rA->son->brother->brother->token.token_number == TAG_TEMP_POINTER && node_for_rA->son->brother->brother->token.token_value != 0) { // rA
+            int temp_val = node_for_rA->son->brother->brother->token.token_value;
             Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
-            Node * original_line_node;
-            if ((temp_val < symbol_id_count && temp_val >= 1) && (temp_symbol->init_option != 0)) {
-                if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    }
-                } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 3, ASM_DATA_AREA, 0, NUM_IMM, temp_val);
-                    }
-                }
-                
-                
-            } else {
-                char str[12];
-                temp_loc_alloc(temp_symbol, str);
+            Node * original_line_node = read_temp_pointer(temp_val, 2);
 
-                if (temp_symbol->type_tree->token.token_number == KW_UNSIGNED || temp_symbol->type_tree->token.token_number == KW_POINTER) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRH, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRB, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    }
-                } else if (temp_symbol->type_tree->token.token_number == KW_SIGNED) {
-                    if (temp_symbol->size == 4) {
-                        original_line_node = line_maker(ASM_LDR, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 2) {
-                        original_line_node = line_maker(ASM_LDRSH, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    } else if (temp_symbol->size == 1) {
-                        original_line_node = line_maker(ASM_LDRSB, ASM_REGISTER, 3, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-                    }
-                }
-                
-            }
-            Node * son = original_line_node->son;
+            temp_to_reg_node_connector(node_for_rA, original_line_node, 2);
 
-            original_line_node->son = node->son;
-            original_line_node->brother = node->brother;
-            original_line_node->token.token_number = node->token.token_number;
-            original_line_node->token.token_value = node->token.token_value;
+            node_for_rB = original_line_node;
+        }
 
-            node->son = son;
-            node->brother = original_line_node;
-            node->token.token_number = ASM_LINE;
-            node->token.token_value = 0;
+        // rB가 임시변수일 경우
+        if (node_for_rB->son->brother->brother->brother->token.token_number == TAG_TEMP && node_for_rB->son->brother->brother->brother->token.token_value != 0) { // rB
+            int temp_val = node_for_rB->son->brother->brother->brother->token.token_value;
+            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
 
-            original_line_node->son->brother->brother->brother->token.token_number = ASM_REGISTER;
-            original_line_node->son->brother->brother->brother->token.token_value = 3;
+            Node * original_line_node = load_temp_to_reg(temp_val, 3);
+            
+            temp_to_reg_node_connector(node_for_rB, original_line_node, 3);
+
+        // rB가 임시변수 포인터일 경우
+        } else if (node_for_rB->son->brother->brother->brother->token.token_number == TAG_TEMP_POINTER && node_for_rB->son->brother->brother->brother->token.token_value != 0) { // rB
+            int temp_val = node_for_rB->son->brother->brother->brother->token.token_value;
+            Symbol_info * temp_symbol = symbol_finder_from_symbol_id(temp_val);
+
+            Node * original_line_node = read_temp_pointer(temp_val, 3);
+            
+            temp_to_reg_node_connector(node_for_rB, original_line_node, 3);
         }
     }
 }

@@ -651,7 +651,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 char offset_str[12];
                 snprintf(offset_str, sizeof(offset_str), "%d", n1->son->brother->token.token_value);
 
-                n3 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->son->token.token_value, TAG_TEMP, n2->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                n3 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP_POINTER, n1->son->token.token_value, TAG_TEMP, n2->token.token_value, NUM_IMM, lexval_manager(offset_str));
                 n3->token.token_value = n2->token.token_value;
                 Node * n1_cover = n1;
                 n1 = n1->son;
@@ -749,7 +749,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 else if (n1->token.token_number == TAG_MEMBER_POS) {
                     char offset[12];
                     snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
-                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
+                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP_POINTER, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
                 }
                 n4->token.token_value = n3->token.token_value;
 
@@ -819,7 +819,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 else if (n1->token.token_number == TAG_MEMBER_POS) {
                     char offset[12];
                     snprintf(offset, sizeof(offset), "%d", n1->son->brother->token.token_value);
-                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
+                    n4 = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP_POINTER, n1->token.token_value, TAG_TEMP, n3->token.token_value, NUM_IMM, lexval_manager(offset));
                 }
                 n4->token.token_value = n3->token.token_value;
                 if (n1->token.token_number == TAG_MEMBER_POS) free(n1->son->brother);
@@ -892,7 +892,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 snprintf(offset, sizeof(offset), "%d", n1_offset);
                 
                 Node * n1_son = n1->son;
-                Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1_son->token.token_value);
+                Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP_POINTER, n1_son->token.token_value);
                 n2->token.token_value = n2->son->brother->token.token_value;
                 Node * n3 = line_maker(OP_ADD, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, n2->token.token_value, NUM_IMM, lexval_manager(offset));
                 n3->token.token_value = n3->son->brother->token.token_value;
@@ -905,7 +905,7 @@ Node * tag_nt_instr_interpreting(Node * ast, int temp_in_rA, int temp_in_rB){
                 free(n1);
                 return n;
             } else {
-                Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP, n1->token.token_value);
+                Node * n2 = line_maker(TAG_GET_ADDR, TAG_TEMP, temp_registration(ast->son->son), TAG_TEMP, 0, TAG_TEMP_POINTER, n1->token.token_value);
                 n2->token.token_value = n2->son->brother->token.token_value;
                 n1->brother = n2;
 
@@ -1244,7 +1244,7 @@ Node * tag_nt_init (Node * node, int dst, int offset, int temp_in_rA, int temp_i
                 Node * single_init = tag_nt_instr_interpret_load(cur_init, temp_in_rA, temp_in_rB);
                 char offset_str[12];
                 snprintf(offset_str, sizeof(offset_str), "%d", cur_offset);
-                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP_POINTER, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
                 single_init->brother = copy_offser_line;
 
                 cur_tagtree->brother = node_maker(single_init, NULL, TAG_LINE_SET, 0);
@@ -1275,7 +1275,7 @@ Node * tag_nt_init (Node * node, int dst, int offset, int temp_in_rA, int temp_i
                 Node * single_init = tag_nt_instr_interpret_load(cur_init, temp_in_rA, temp_in_rB);
                 char offset_str[12];
                 snprintf(offset_str, sizeof(offset_str), "%d", cur_offset);
-                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
+                Node * copy_offser_line = line_maker(TAG_STORE_WITH_OFFSET, TAG_TEMP_POINTER, dst, TAG_TEMP, single_init->token.token_value, NUM_IMM, lexval_manager(offset_str));
                 single_init->brother = copy_offser_line;
 
                 cur_tagtree->brother = node_maker(single_init, NULL, TAG_LINE_SET, 0);
@@ -1748,7 +1748,7 @@ Node * static_list() {
     for (int i = 1; i < symbol_id_count; i++) {
         Symbol_info * symbol = symbol_finder_from_symbol_id(i);
         if (symbol->init_option == 1 || symbol->init_option == 2) {
-            if (symbol->type_tree->token.token_number == TYPE_ARRAY && symbol->init_val_list == NULL) {
+            if ((symbol->type_tree->token.token_number == TYPE_ARRAY || symbol->type_tree->token.token_number == KW_STRUCT) && symbol->init_val_list == NULL) {
                 Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
                 symbol->init_val_list = static_init_type_checker(symbol->type_tree, empty_init);
                 free(empty_init);
@@ -1756,7 +1756,7 @@ Node * static_list() {
             Node * static_var_node = node_maker(NULL, NULL, TAG_STATIC_VAR, symbol->id);
             Node * static_var_node_is_global = node_maker(NULL, NULL, TAG_TEMP, symbol->is_global);
             Node * static_var_node_init_val;
-            if (symbol->type_tree->token.token_number == TYPE_ARRAY) {
+            if (symbol->type_tree->token.token_number == TYPE_ARRAY || symbol->type_tree->token.token_number == KW_STRUCT) {
                 static_var_node_init_val = copy_tree(symbol->init_val_list);
             } else {
                 static_var_node_init_val = node_maker(NULL, NULL, TAG_TEMP, symbol->init_value);
