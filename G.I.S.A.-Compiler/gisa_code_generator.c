@@ -464,105 +464,188 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
 
                 return n;
 
-                /*Node * pointer_type = node_maker(node_maker(NULL, node_maker(NULL, NULL, KW_INT, 0), KW_UNSIGNED, 0), KW_POINTER, 0);
-                Node * src_addr = line_maker(ASM_MOV, TAG_TEMP, temp_registration(pointer_type), TAG_TEMP, 0, TAG_TEMP_POINTER, src_temp);
-                src_addr->token.token_value = src_addr->son->brother->token.token_value;
-                Node * dst_addr = line_maker(ASM_MOV, TAG_TEMP, temp_registration(pointer_type), TAG_TEMP, 0, TAG_TEMP_POINTER, dst_temp);
-                dst_addr->token.token_value = dst_addr->son->brother->token.token_value;
-
-                while (dst_size >= 4) {
-                    Node * mov_4 = line_maker(ASM_MOV, TAG_TEMP, dst_addr->token.token_value, TAG_TEMP, 0, TAG_TEMP, src_addr->token.token_value);
-                    Node * src_add_4 = line_maker(ASM_ADD, TAG_TEMP, src_addr->token.token_value, TAG_TEMP, src_addr->token.token_value, NUM_IMM, lexval_manager("4"));
-                    Node * dst_add_4 = line_maker(ASM_ADD, TAG_TEMP, dst_addr->token.token_value, TAG_TEMP, dst_addr->token.token_value, NUM_IMM, lexval_manager("4"));
-                    dst_size -= 4;
-                }*/
+                
             }
 
 
-            /*Symbol_info * addr_symbol = symbol_finder_from_symbol_id(dst_temp);
-
-            Node * n1;
-            if ((src_temp < temp_count && src_temp >= 1) && (addr_symbol->init_option != 0)) {
-                n1 = line_maker(ASM_MOV, tag->son->brother->token.token_number, dst_temp, TAG_TEMP, 0, ASM_DATA_AREA, src_temp);
-            } else {
-                char str[12];
-                temp_loc_alloc(addr_symbol, str);
-
-                n1 = line_maker(ASM_ADD, tag->son->brother->token.token_number, dst_temp, ASM_REGISTER, 13, NUM_IMM, lexval_manager (str));
-            }
-            return n1;*/
+        
         } else if (tag->son->token.token_number == TAG_LOAD) {
-            int temp_val = tag->son->brother->brother->brother->token.token_value;
-            int result_val = tag->son->brother->token.token_value;
-            int temp_type = tag->son->brother->brother->brother->token.token_number;
-            int result_type = tag->son->brother->token.token_number;
-            Symbol_info * result_symbol = symbol_finder_from_symbol_id(result_val);
+            int src_val = tag->son->brother->brother->brother->token.token_value;
+            int dst_val = tag->son->brother->token.token_value;
+            int src_type = tag->son->brother->brother->brother->token.token_number;
+            int dst_type = tag->son->brother->token.token_number;
+            Symbol_info * dst_symbol = symbol_finder_from_symbol_id(dst_val);
 
             Node * n;
-            if (result_symbol->type_tree->token.token_number == KW_UNSIGNED || result_symbol->type_tree->token.token_number == KW_POINTER) {
-                if (result_symbol->size == 4) {
-                    n = line_maker(ASM_LDR, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-                } else if (result_symbol->size == 2) {
-                    n = line_maker(ASM_LDRH, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-                } else if (result_symbol->size == 1) {
-                    n = line_maker(ASM_LDRB, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
+            if (dst_symbol->type_tree->token.token_number == KW_UNSIGNED || dst_symbol->type_tree->token.token_number == KW_POINTER) {
+                if (dst_symbol->size == 4) {
+                    n = line_maker(ASM_LDR, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
+                } else if (dst_symbol->size == 2) {
+                    n = line_maker(ASM_LDRH, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
+                } else if (dst_symbol->size == 1) {
+                    n = line_maker(ASM_LDRB, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
                 }
-            } else if (result_symbol->type_tree->token.token_number == KW_SIGNED) {
-                if (result_symbol->size == 4) {
-                    n = line_maker(ASM_LDR, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-                } else if (result_symbol->size == 2) {
-                    n = line_maker(ASM_LDRSH, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-                } else if (result_symbol->size == 1) {
-                    n = line_maker(ASM_LDRSB, result_type, result_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
+            } else if (dst_symbol->type_tree->token.token_number == KW_SIGNED) {
+                if (dst_symbol->size == 4) {
+                    n = line_maker(ASM_LDR, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
+                } else if (dst_symbol->size == 2) {
+                    n = line_maker(ASM_LDRSH, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
+                } else if (dst_symbol->size == 1) {
+                    n = line_maker(ASM_LDRSB, dst_type, dst_val, src_type, src_val, NUM_IMM, lexval_manager ("0"));
                 }
+            } else if (dst_symbol->type_tree->token.token_number == KW_STRUCT) {
+                int dst_size = dst_symbol->size;
+                int offset_size = 0;
+                
+                n = node_maker(NULL, NULL, ASM_LINE_SET, tag->token.token_value);
+                //Node * ptr_ldr = line_maker(ASM_LDR, ASM_REGISTER, 3, src_type, src_val, NUM_IMM, lexval_manager("0"));
+                
+                //n->son = ptr_ldr;
+                //Node * cur_line = ptr_ldr;
+                Node * cur_line = n;
+
+                while (dst_size >= 4) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_4 = line_maker(ASM_LDR, ASM_REGISTER, 1, src_type, src_val, NUM_IMM, lexval_manager(offset));  // src_type: TAG_TEMP
+                    ldr_4->token.token_value = ldr_4->son->brother->token.token_value;
+                    Node * str_4 = line_maker(ASM_STR, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_4->token.token_value = str_4->son->brother->token.token_value;
+
+                    dst_size -= 4;
+                    offset_size += 4;
+
+                    cur_line->brother = ldr_4;
+                    ldr_4->brother = str_4;
+                    cur_line = str_4;
+                }
+
+                while (dst_size >= 2) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_2 = line_maker(ASM_LDRH, ASM_REGISTER, 1, src_type, src_val, NUM_IMM, lexval_manager(offset));
+                    ldr_2->token.token_value = ldr_2->son->brother->token.token_value;
+                    Node * str_2 = line_maker(ASM_STRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_2->token.token_value = str_2->son->brother->token.token_value;
+
+                    dst_size -= 2;
+                    offset_size += 2;
+
+                    cur_line->brother = ldr_2;
+                    ldr_2->brother = str_2;
+                    cur_line = str_2;
+                }
+
+                while (dst_size >= 1) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_1 = line_maker(ASM_LDRB, ASM_REGISTER, 1, src_type, src_val, NUM_IMM, lexval_manager(offset));
+                    ldr_1->token.token_value = ldr_1->son->brother->token.token_value;
+                    Node * str_1 = line_maker(ASM_STRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_1->token.token_value = str_1->son->brother->token.token_value;
+
+                    dst_size -= 1;
+                    offset_size += 1;
+
+                    cur_line->brother = ldr_1;
+                    ldr_1->brother = str_1;
+                    cur_line = str_1;
+                }
+
+                n->son = n->brother;
+                n->brother = NULL;
+                
             }
             n->token.token_value = tag->token.token_value;
 
             return n;
         } else if (tag->son->token.token_number == TAG_STORE) {
-            int temp_val = tag->son->brother->token.token_value;
-            int saved_val = tag->son->brother->brother->brother->token.token_value;
-            int temp_type = tag->son->brother->token.token_number;
-            int saved_type = tag->son->brother->brother->brother->token.token_number;
-            Symbol_info * saved_symbol = symbol_finder_from_symbol_id(saved_val);
+            int dst_val = tag->son->brother->token.token_value;
+            int src_val = tag->son->brother->brother->brother->token.token_value;
+            int dst_type = tag->son->brother->token.token_number;
+            int src_type = tag->son->brother->brother->brother->token.token_number;
+            Symbol_info * src_symbol = symbol_finder_from_symbol_id(src_val);
 
             Node * n;
-            if (saved_symbol->size == 4) {
-                n = line_maker(ASM_STR, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-            } else if (saved_symbol->size == 2) {
-                n = line_maker(ASM_STRH, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
-            } else if (saved_symbol->size == 1) {
-                n = line_maker(ASM_STRB, saved_type, saved_val, temp_type, temp_val, NUM_IMM, lexval_manager ("0"));
+            if (src_symbol->type_tree->token.token_number != KW_STRUCT) {
+                if (src_symbol->size == 4) {
+                    n = line_maker(ASM_STR, src_type, src_val, dst_type, dst_val, NUM_IMM, lexval_manager ("0"));
+                } else if (src_symbol->size == 2) {
+                    n = line_maker(ASM_STRH, src_type, src_val, dst_type, dst_val, NUM_IMM, lexval_manager ("0"));
+                } else if (src_symbol->size == 1) {
+                    n = line_maker(ASM_STRB, src_type, src_val, dst_type, dst_val, NUM_IMM, lexval_manager ("0"));
+                }
+            } else if (src_symbol->type_tree->token.token_number == KW_STRUCT) {
+                int src_size = src_symbol->size;
+                int offset_size = 0;
+                
+                n = node_maker(NULL, NULL, ASM_LINE_SET, tag->token.token_value);
+                Node * cur_line = n;
+
+                while (src_size >= 4) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_4 = line_maker(ASM_LDR, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_val, NUM_IMM, lexval_manager(offset));  // dst_type: TAG_TEMP
+                    ldr_4->token.token_value = ldr_4->son->brother->token.token_value;
+                    Node * str_4 = line_maker(ASM_STR, ASM_REGISTER, 1, dst_type, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_4->token.token_value = str_4->son->brother->token.token_value;
+
+                    src_size -= 4;
+                    offset_size += 4;
+
+                    cur_line->brother = ldr_4;
+                    ldr_4->brother = str_4;
+                    cur_line = str_4;
+                }
+
+                while (src_size >= 2) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_2 = line_maker(ASM_LDRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_val, NUM_IMM, lexval_manager(offset));
+                    ldr_2->token.token_value = ldr_2->son->brother->token.token_value;
+                    Node * str_2 = line_maker(ASM_STRH, ASM_REGISTER, 1, dst_type, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_2->token.token_value = str_2->son->brother->token.token_value;
+
+                    src_size -= 2;
+                    offset_size += 2;
+
+                    cur_line->brother = ldr_2;
+                    ldr_2->brother = str_2;
+                    cur_line = str_2;
+                }
+
+                while (src_size >= 1) {
+                    char offset[12];
+                    snprintf(offset, sizeof(offset), "%d", offset_size);
+
+                    Node * ldr_1 = line_maker(ASM_LDRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_val, NUM_IMM, lexval_manager(offset));
+                    ldr_1->token.token_value = ldr_1->son->brother->token.token_value;
+                    Node * str_1 = line_maker(ASM_STRB, ASM_REGISTER, 1, dst_type, dst_val, NUM_IMM, lexval_manager(offset));
+                    str_1->token.token_value = str_1->son->brother->token.token_value;
+
+                    src_size -= 1;
+                    offset_size += 1;
+
+                    cur_line->brother = ldr_1;
+                    ldr_1->brother = str_1;
+                    cur_line = str_1;
+                }
+
+                n->son = n->brother;
+                n->brother = NULL;
+                
             }
             n->token.token_value = tag->token.token_value;            
 
             return n;
-        } else if (tag->son->token.token_number == TAG_STORE_WITH_OFFSET) {
-            int input_temp = tag->son->brother->brother->token.token_value;
-            int input_type = tag->son->brother->brother->token.token_number;
-            int input_size = symbol_finder_from_symbol_id(input_temp)->size;
-            
-            int offset_lexval = tag->son->brother->brother->brother->token.token_value;
-
-            int dst_base_temp = tag->son->brother->token.token_value;
-            int dst_base_type = tag->son->brother->token.token_number;
-            
-
-            Node * n1;
-            if (input_size == 4) {
-                n1 = line_maker(ASM_STR, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
-            } else if (input_size == 2) {
-                n1 = line_maker(ASM_STRH, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
-            } else if (input_size == 1) {
-                n1 = line_maker(ASM_STRB, input_type, input_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
-            }
-            n1->token.token_value = tag->token.token_value;
-
-            return n1;
-            
         } else if (tag->son->token.token_number == TAG_LOAD_WITH_OFFSET) {
-            int input_base_temp = tag->son->brother->brother->token.token_value;
-            int input_base_type = tag->son->brother->brother->token.token_number;
+            int src_base_temp = tag->son->brother->brother->token.token_value;
+            int src_base_type = tag->son->brother->brother->token.token_number;
             
             int offset_lexval = tag->son->brother->brother->brother->token.token_value;
 
@@ -571,27 +654,187 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             Symbol_info * dst_symbol = symbol_finder_from_symbol_id(dst_temp);
             int dst_size = dst_symbol->size;
             
-            Node * n1;
+            Node * n;
             if (dst_symbol->type_tree->token.token_number == KW_UNSIGNED || dst_symbol->type_tree->token.token_number == KW_POINTER) {
                 if (dst_size == 4) {
-                    n1 = line_maker(ASM_LDR, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDR, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 } else if (dst_size == 2) {
-                    n1 = line_maker(ASM_LDRH, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDRH, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 } else if (dst_size == 1) {
-                    n1 = line_maker(ASM_LDRB, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDRB, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 }
             } else if (dst_symbol->type_tree->token.token_number == KW_SIGNED) {
                 if (dst_size == 4) {
-                    n1 = line_maker(ASM_LDR, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDR, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 } else if (dst_size == 2) {
-                    n1 = line_maker(ASM_LDRSH, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDRSH, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 } else if (dst_size == 1) {
-                    n1 = line_maker(ASM_LDRSB, dst_type, dst_temp, input_base_type, input_base_temp, NUM_IMM, offset_lexval);
+                    n = line_maker(ASM_LDRSB, dst_type, dst_temp, src_base_type, src_base_temp, NUM_IMM, offset_lexval);
                 }
-            }
-            n1->token.token_value = tag->token.token_value;
+            } else if (dst_symbol->type_tree->token.token_number == KW_STRUCT) {
+                int offset_size = 0;
+                int src_struct_offset = atoi(lexval_finder(offset_lexval));
+                
+                n = node_maker(NULL, NULL, ASM_LINE_SET, tag->token.token_value);
+                Node * cur_line = n;
 
-            return n1;
+                while (dst_size >= 4) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size + src_struct_offset);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size);
+
+                    Node * ldr_4 = line_maker(ASM_LDR, ASM_REGISTER, 1, src_base_type, src_base_temp, NUM_IMM, lexval_manager(offset_src));
+                    ldr_4->token.token_value = ldr_4->son->brother->token.token_value;
+                    Node * str_4 = line_maker(ASM_STR, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_4->token.token_value = str_4->son->brother->token.token_value;
+
+                    dst_size -= 4;
+                    offset_size += 4;
+
+                    cur_line->brother = ldr_4;
+                    ldr_4->brother = str_4;
+                    cur_line = str_4;
+                }
+
+                while (dst_size >= 2) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size + src_struct_offset);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size);
+
+                    Node * ldr_2 = line_maker(ASM_LDRH, ASM_REGISTER, 1, src_base_type, src_base_temp, NUM_IMM, lexval_manager(offset_src));
+                    ldr_2->token.token_value = ldr_2->son->brother->token.token_value;
+                    Node * str_2 = line_maker(ASM_STRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_2->token.token_value = str_2->son->brother->token.token_value;
+
+                    dst_size -= 2;
+                    offset_size += 2;
+
+                    cur_line->brother = ldr_2;
+                    ldr_2->brother = str_2;
+                    cur_line = str_2;
+                }
+
+                while (dst_size >= 1) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size + src_struct_offset);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size);
+
+                    Node * ldr_1 = line_maker(ASM_LDRB, ASM_REGISTER, 1, src_base_type, src_base_temp, NUM_IMM, lexval_manager(offset_src));
+                    ldr_1->token.token_value = ldr_1->son->brother->token.token_value;
+                    Node * str_1 = line_maker(ASM_STRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, dst_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_1->token.token_value = str_1->son->brother->token.token_value;
+
+                    dst_size -= 1;
+                    offset_size += 1;
+
+                    cur_line->brother = ldr_1;
+                    ldr_1->brother = str_1;
+                    cur_line = str_1;
+                }
+
+                n->son = n->brother;
+                n->brother = NULL;
+                
+            }
+            n->token.token_value = tag->token.token_value;
+
+            return n;
+            
+        } else if (tag->son->token.token_number == TAG_STORE_WITH_OFFSET) {
+            int src_temp = tag->son->brother->brother->token.token_value;
+            int src_type = tag->son->brother->brother->token.token_number;
+            Symbol_info * src_symbol = symbol_finder_from_symbol_id(src_temp);
+            int src_size = src_symbol->size;
+            
+            int offset_lexval = tag->son->brother->brother->brother->token.token_value;
+
+            int dst_base_temp = tag->son->brother->token.token_value;
+            int dst_base_type = tag->son->brother->token.token_number;
+            
+
+            Node * n;
+            if (src_symbol->type_tree->token.token_number != KW_STRUCT) {
+                if (src_size == 4) {
+                    n = line_maker(ASM_STR, src_type, src_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
+                } else if (src_size == 2) {
+                    n = line_maker(ASM_STRH, src_type, src_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
+                } else if (src_size == 1) {
+                    n = line_maker(ASM_STRB, src_type, src_temp, dst_base_type, dst_base_temp, NUM_IMM, offset_lexval);
+                }
+            } else if (src_symbol->type_tree->token.token_number == KW_STRUCT) {
+                int offset_size = 0;
+                int dst_struct_offset = atoi(lexval_finder(offset_lexval));
+                
+                n = node_maker(NULL, NULL, ASM_LINE_SET, tag->token.token_value);
+                Node * cur_line = n;
+
+                while (src_size >= 4) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size + dst_struct_offset);
+
+                    Node * ldr_4 = line_maker(ASM_LDR, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset_src));  // dst_type: TAG_TEMP
+                    ldr_4->token.token_value = ldr_4->son->brother->token.token_value;
+                    Node * str_4 = line_maker(ASM_STR, ASM_REGISTER, 1, dst_base_type, dst_base_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_4->token.token_value = str_4->son->brother->token.token_value;
+
+                    src_size -= 4;
+                    offset_size += 4;
+
+                    cur_line->brother = ldr_4;
+                    ldr_4->brother = str_4;
+                    cur_line = str_4;
+                }
+
+                while (src_size >= 2) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size + dst_struct_offset);
+
+                    Node * ldr_2 = line_maker(ASM_LDRH, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset_src));
+                    ldr_2->token.token_value = ldr_2->son->brother->token.token_value;
+                    Node * str_2 = line_maker(ASM_STRH, ASM_REGISTER, 1, dst_base_type, dst_base_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_2->token.token_value = str_2->son->brother->token.token_value;
+
+                    src_size -= 2;
+                    offset_size += 2;
+
+                    cur_line->brother = ldr_2;
+                    ldr_2->brother = str_2;
+                    cur_line = str_2;
+                }
+
+                while (src_size >= 1) {
+                    char offset_src[12];
+                    snprintf(offset_src, sizeof(offset_src), "%d", offset_size);
+                    char offset_dst[12];
+                    snprintf(offset_dst, sizeof(offset_dst), "%d", offset_size + dst_struct_offset);
+
+                    Node * ldr_1 = line_maker(ASM_LDRB, ASM_REGISTER, 1, TAG_TEMP_POINTER, src_temp, NUM_IMM, lexval_manager(offset_src));
+                    ldr_1->token.token_value = ldr_1->son->brother->token.token_value;
+                    Node * str_1 = line_maker(ASM_STRB, ASM_REGISTER, 1, dst_base_type, dst_base_temp, NUM_IMM, lexval_manager(offset_dst));
+                    str_1->token.token_value = str_1->son->brother->token.token_value;
+
+                    src_size -= 1;
+                    offset_size += 1;
+
+                    cur_line->brother = ldr_1;
+                    ldr_1->brother = str_1;
+                    cur_line = str_1;
+                }
+
+                n->son = n->brother;
+                n->brother = NULL;
+                
+            }
+            n->token.token_value = tag->token.token_value;
+
+            return n;
             
         } else {
             Node * x4 = node_maker(NULL, NULL, tag->son->brother->brother->brother->token.token_number, tag->son->brother->brother->brother->token.token_value);
@@ -604,10 +847,6 @@ Node * asm_pass1_nt_instr_loop(Node * tag){
             x1->brother = x2;
 
             switch (tag->son->token.token_number) {
-                /*case TAG_MOV:
-                    x1->token.token_number = ASM_MOV;
-                    break;*/
-                    
                 case OP_TILDE:
                     x1->token.token_number = ASM_NOT;
                     break;
