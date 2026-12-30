@@ -7,135 +7,77 @@ char * lexval_finder (int table_num) {
     return lex_val_table[table_num].lexeme_name;
 }
 
-int array_counter(Node * type) {
-    int count = 0;
-    if (type->token.token_number == TYPE_ARRAY) count += atoi(lexval_finder(type->token.token_value));
-    else return 1;
-    
-    if (type->son != NULL) count *= array_counter(type->son);
-    if (type->brother != NULL) count *= array_counter(type->brother);
 
-    return count;
-}
-
-int array_flatter(Node * arr, int * flatten, int * type, int count) {
-    if (arr->token.token_number != NT_INIT) {
-        if (arr->token.token_number == SEM_SYMBOL) {
-            flatten[count] = arr->token.token_value; // 배열의 내용물이 심볼인 경우. 심볼 id를 배열 값으로 사용한다.
-        }
-        else {
-            flatten[count] = atoi(lexval_finder(arr->token.token_value));    // 배열의 내용물이 정수값인 경우. lexeme value를 찾아 배열 값으로 사용한다.
-        }
-
-        type[count++] = arr->token.token_number;
+void asm_global_printer(Node * node, FILE * codeemitfp) {
+    while (node != NULL) {
+        char * global_name = lexval_finder(node->token.token_value);
+        printf(".global %s\n", global_name);
+        fprintf(codeemitfp, ".global %s\n", global_name);
+        node = node->brother;
     }
-
-    if (arr->son != NULL) count = array_flatter(arr->son, flatten, type, count);
-    if (arr->brother != NULL) count = array_flatter(arr->brother, flatten, type, count);
-
-    return count;
 }
 
-
-void asm_printer(Node * node, FILE * codeemitfp){
-    //printf("<%d, %d>\n", node->token.token_number, node->token.token_value);
-    
-    switch (node->token.token_number) {
-        case ASM_PROGRAM:
-            break;
-            
-        case TAG_GLOBAL: {
-            char * global_name = lexval_finder(node->token.token_value);
-            printf(".global %s\n", global_name);
-            fprintf(codeemitfp, ".global %s\n", global_name);
-            break;
-        }
-            
-        case TAG_STATIC_VAR: {
+void asm_static_printer(Node * node, FILE * codeemitfp) {
+    while (node != NULL) {
+        Node * content = node->son;
+        int content_count = 0;
+        while (content != NULL) {
             Symbol_info * symbol = symbol_finder_from_symbol_id(node->token.token_value);
             char * label_name = lexval_finder(symbol->name);
             int label_id = symbol->id;
+            int content_size = content->son->token.token_value;
+            int content_value;
 
-            if (symbol->type_tree->token.token_number == TYPE_ARRAY) {
-                flat_limit = array_counter(symbol->type_tree);
+            if (content->token.token_number == SEM_SYMBOL) {
+                content_value = content->token.token_value;
 
-                int * flat_array = malloc(sizeof(int) * flat_limit);
-                int * flat_array_type = malloc(sizeof(int) * flat_limit);   // token_number를 기록.
-                array_flatter(symbol->init_val_list, flat_array, flat_array_type, 0);
-
-                for (int i = 0; i < flat_limit; i++) {
-                    if (symbol->init_val_list != NULL && flat_array_type[i] == SEM_SYMBOL) {
-                        printf("\tMOVI R1 DATA_ID_%d\n", flat_array[i]);
-                        fprintf(codeemitfp, "\tMOVI R1 DATA_ID_%d\n", flat_array[i]);
-                    } else {
-                        if ((flat_array[i] << 12 >> 12) == flat_array[i]) {
-                            printf("\tMOVI R1 #%d\n", flat_array[i]);
-                            fprintf(codeemitfp, "\tMOVI R1 #%d\n", flat_array[i]);
-                        } else {
-                            printf("\tMOVH R1 #%d\n", ((flat_array[i] & 0xFFFF0000)) >> 16);
-                            fprintf(codeemitfp, "\tMOVH R1 #%d\n", ((flat_array[i] & 0xFFFF0000)) >> 16);
-                            printf("\tORI R1 R1 #%d\n", (flat_array[i] & 0x0000FFFF));
-                            fprintf(codeemitfp, "\tORI R1 R1 #%d\n", (flat_array[i] & 0x0000FFFF));
-                        }
-                    }
-                    
-
-                    if (i == 0) {
-                        if (symbol->is_global == 1) {
-                            printf(".data DATA_%s %d %d\n", label_name, symbol->size / flat_limit, flat_array[i]);
-                            fprintf(codeemitfp, ".data DATA_%s %d %d\n", label_name, symbol->size / flat_limit, flat_array[i]);
-                        } else {
-                            printf(".data DATA_ID_%d %d %d\n", label_id, symbol->size / flat_limit, flat_array[i]);
-                            fprintf(codeemitfp, ".data DATA_ID_%d %d %d\n", label_id, symbol->size / flat_limit, flat_array[i]);
-                        }
-                    } else {
-                        if (symbol->is_global == 1) {
-                            printf(".data - %d %d\n", symbol->size / flat_limit, flat_array[i]);
-                            fprintf(codeemitfp, ".data - %d %d\n", symbol->size / flat_limit, flat_array[i]);
-                        } else {
-                            printf(".data - %d %d\n", symbol->size / flat_limit, flat_array[i]);
-                            fprintf(codeemitfp, ".data - %d %d\n", symbol->size / flat_limit, flat_array[i]);
-                        }
-                    }
-                }
-
-                free(flat_array);
-                free(flat_array_type);
+                printf("\tMOVI R1 DATA_ID_%d\n", content->token.token_value);
+                fprintf(codeemitfp, "\tMOVI R1 DATA_ID_%d\n", content->token.token_value);
             } else {
-                int init_value;
-                if (symbol->init_option == 1) {
-                    init_value = atoi(lexval_finder(symbol->init_value));
-                } else {
-                    init_value = 0;
-                }
+                content_value = atoi(lexval_finder(content->token.token_value));
 
-                if (symbol->init_val_list != NULL && symbol->init_val_list->token.token_number == SEM_SYMBOL) {
-                    printf("\tMOVI R1 DATA_ID_%d\n", symbol->init_val_list->token.token_value);
-                    fprintf(codeemitfp, "\tMOVI R1 DATA_ID_%d\n", symbol->init_val_list->token.token_value);
+                if ((content_value << 12 >> 12) == content_value) {
+                    printf("\tMOVI R1 #%d\n", content_value);
+                    fprintf(codeemitfp, "\tMOVI R1 #%d\n", content_value);
                 } else {
-                    if ((init_value << 12 >> 12) == init_value) {
-                        printf("\tMOVI R1 #%d\n", init_value);
-                        fprintf(codeemitfp, "\tMOVI R1 #%d\n", init_value);
-                    } else {
-                        printf("\tMOVH R1 #%d\n", ((init_value & 0xFFFF0000)) >> 16);
-                        fprintf(codeemitfp, "\tMOVH R1 #%d\n", ((init_value & 0xFFFF0000)) >> 16);
-                        printf("\tORI R1 R1 #%d\n", (init_value & 0x0000FFFF));
-                        fprintf(codeemitfp, "\tORI R1 R1 #%d\n", (init_value & 0x0000FFFF));
-                    }
-                }
-
-                if (symbol->is_global == 1) {  
-                    printf(".data DATA_%s %d %d\n", label_name, symbol->size, init_value);  // 여기의 마지막 인자 value는 사용되지 않음. 가독성을 위해 프린팅하는 것.
-                    fprintf(codeemitfp, ".data DATA_%s %d %d\n", label_name, symbol->size, init_value); // 실제 value는 현재 R1에 있는 값을 이용한다.
-                } else {
-                    printf(".data DATA_ID_%d %d %d\n", label_id, symbol->size, init_value);
-                    fprintf(codeemitfp, ".data DATA_ID_%d %d %d\n", label_id, symbol->size, init_value);
+                    printf("\tMOVH R1 #%d\n", ((content_value & 0xFFFF0000)) >> 16);
+                    fprintf(codeemitfp, "\tMOVH R1 #%d\n", ((content_value & 0xFFFF0000)) >> 16);
+                    printf("\tORI R1 R1 #%d\n", (content_value & 0x0000FFFF));
+                    fprintf(codeemitfp, "\tORI R1 R1 #%d\n", (content_value & 0x0000FFFF));
                 }
             }
-            
-            break;
+
+            if (content_count == 0) {
+                if (symbol->is_global == 1) {
+                    printf(".data DATA_%s %d %d\n", label_name, content_size, content_value);
+                    fprintf(codeemitfp, ".data DATA_%s %d %d\n", label_name, content_size, content_value);
+                } else {
+                    printf(".data DATA_ID_%d %d %d\n", label_id, content_size, content_value);
+                    fprintf(codeemitfp, ".data DATA_ID_%d %d %d\n", label_id, content_size, content_value);
+                }
+            } else {
+                if (symbol->is_global == 1) {
+                    printf(".data - %d %d\n", content_size, content_value);
+                    fprintf(codeemitfp, ".data - %d %d\n", content_size, content_value);
+                } else {
+                    printf(".data - %d %d\n", content_size, content_value);
+                    fprintf(codeemitfp, ".data - %d %d\n", content_size, content_value);
+                }
+            }
+
+            content_count++;
+            content = content->brother;
         }
-            
+        
+        
+        node = node->brother;
+    }
+}
+
+void asm_func_printer(Node * node, FILE * codeemitfp){
+    //printf("<%d, %d>\n", node->token.token_number, node->token.token_value);
+    
+    switch (node->token.token_number) {            
         case ASM_FUNCTION: {
             char * label_name = lexval_finder(node->token.token_value);
             printf("\n%s:\n", label_name);
@@ -709,7 +651,7 @@ void asm_printer(Node * node, FILE * codeemitfp){
 
                 case ASM_RET: {
                     if (1) {
-                        printf("\tMOV R0 R%d\n", node->son->brother->brother->brother->token.token_value);
+                        printf("\n\tMOV R0 R%d\n", node->son->brother->brother->brother->token.token_value);
                         fprintf(codeemitfp, "\tMOV R0 R%d\n", node->son->brother->brother->brother->token.token_value);
 
                         printf("\tMOV R14 R13\n");
@@ -741,11 +683,11 @@ void asm_printer(Node * node, FILE * codeemitfp){
 
 
     if (node->son != NULL) {
-        asm_printer(node->son, codeemitfp);
+        asm_func_printer(node->son, codeemitfp);
     }
     
     if (node->brother != NULL) {
-        asm_printer(node->brother, codeemitfp);
+        asm_func_printer(node->brother, codeemitfp);
     }
 }
 
@@ -760,8 +702,9 @@ void code_emitter(Node * codegen_result, char * asmoutput_name)
         exit(1);
     }
 
-
-    asm_printer(codegen_result, codeemitfp);
+    asm_global_printer(codegen_result->son->son, codeemitfp);
+    asm_static_printer(codegen_result->son->brother->son, codeemitfp);
+    if (codegen_result->son->brother->brother != NULL) asm_func_printer(codegen_result->son->brother->brother, codeemitfp);
 
     
     printf("Code Emitting Finished.\n");

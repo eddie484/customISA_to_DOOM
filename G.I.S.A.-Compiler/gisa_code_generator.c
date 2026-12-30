@@ -3,6 +3,7 @@
 
 Node * asm_pass1_terminal(Node * tag);
 Node * asm_pass1_nt_program(Node * tag);
+Node * asm_pass1_nt_static_list(Node * tag);
 Node * asm_pass1_nt_function(Node * tag);
 Node * asm_pass1_nt_param_receive(Node * tag);
 Node * asm_pass1_nt_block(Node * tag);
@@ -44,6 +45,30 @@ void temp_loc_alloc(Symbol_info * temp_symbol, char * str) {
     }
 }
 
+int array_counter(Node * type) {
+    int count = 0;
+    if (type->token.token_number == TYPE_ARRAY) count += atoi(lexval_finder(type->token.token_value));
+    else return 1;
+    
+    if (type->son != NULL) count *= array_counter(type->son);
+    if (type->brother != NULL) count *= array_counter(type->brother);
+
+    return count;
+}
+
+int array_flatter(Node * arr, int * flatten, int * type, int count) {
+    if (arr->token.token_number != NT_INIT) {
+        flatten[count] = arr->token.token_value;
+        type[count++] = arr->token.token_number;
+    }
+
+    if (arr->son != NULL) count = array_flatter(arr->son, flatten, type, count);
+    if (arr->brother != NULL) count = array_flatter(arr->brother, flatten, type, count);
+
+    return count;
+}
+
+
 Node * asm_pass1_terminal(Node * tag){
     if (tag->token.token_number >= IDENT && tag->token.token_number <= PN_SEMI) {
         printf("Processing: terminal <%d, %d>\n", tag->token.token_number, tag->token.token_value);
@@ -61,7 +86,8 @@ Node * asm_pass1_nt_program(Node * tag){
         printf("Processing: asm_pass1_nt_program\n");
         Node * global_list = copy_tree(tag->son->son);
         Node * x1 = node_maker(global_list, NULL, ASM_GLOBAL_LIST, 0);
-        Node * static_list = copy_tree(tag->son->brother->son);
+
+        Node * static_list = asm_pass1_nt_static_list(tag->son->brother->son);
         Node * x2 = node_maker(static_list, NULL, ASM_STATIC_LIST, 0);
         Node * x3 = asm_pass1_nt_function(tag->son->brother->brother);
         Node * n = node_maker(x1, NULL, ASM_PROGRAM, 0);
@@ -74,6 +100,68 @@ Node * asm_pass1_nt_program(Node * tag){
         printf("TAG to asm tree pass1 과정에서 오류 발생: TAG_PROGRAM node를 처리해야 하지만, %d 노드가 입력되었습니다.\n", tag->token.token_number);
         exit(1);
     }
+}
+
+Node * asm_pass1_nt_static_list(Node * tag){
+    Node * cur_static_var = tag;
+    Node * asm_static_var = node_maker(NULL, NULL, 0, 0);
+    Node * cur_asm_static_var = asm_static_var;
+    while (cur_static_var != NULL && cur_static_var->token.token_number == TAG_STATIC_VAR) {
+        Symbol_info * symbol = symbol_finder_from_symbol_id(cur_static_var->token.token_value);
+        cur_asm_static_var->brother = node_maker(NULL, NULL, ASM_STATIC_VAR, cur_static_var->token.token_value);
+        Node * init_content = node_maker(NULL, NULL, 0, 0);
+        Node * cur_content = init_content;
+
+        if (symbol->type_tree->token.token_number == TYPE_ARRAY) {
+            if ((symbol->type_tree->token.token_number == TYPE_ARRAY || symbol->type_tree->token.token_number == KW_STRUCT) && symbol->init_val_list == NULL) {
+                Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
+                symbol->init_val_list = static_init_type_checker(symbol->type_tree, empty_init);
+                free(empty_init);
+            }
+
+            int flat_limit = array_counter(symbol->type_tree);
+            int * flat_array = malloc(sizeof(int) * flat_limit);
+            int * flat_array_type = malloc(sizeof(int) * flat_limit);   // token_number를 기록.
+            int count = array_flatter(symbol->init_val_list, flat_array, flat_array_type, 0);
+            
+            for (int i = 0; i < count; i++) {
+                if (flat_array_type[i] == SEM_SYMBOL) {
+                    cur_content->brother = node_maker(NULL, NULL, SEM_SYMBOL, flat_array[i]);
+                } else {
+                    cur_content->brother = node_maker(NULL, NULL, NUM_IMM, flat_array[i]);
+                }
+                
+                cur_content = cur_content->brother;
+                cur_content->son = node_maker(NULL, NULL, TYPE_BYTEWIDTH, symbol->size / flat_limit);
+            }
+
+            free(flat_array);
+            free(flat_array_type);
+            
+        } else {
+            if (symbol->init_val_list != NULL && symbol->init_val_list->token.token_number == SEM_SYMBOL) {
+                cur_content->brother = node_maker(NULL, NULL, SEM_SYMBOL, symbol->init_val_list->token.token_value);
+            } else {
+                int init_value;
+                if (symbol->init_option == 1) {
+                    init_value = symbol->init_value;
+                } else {
+                    init_value = lexval_manager("0");
+                }
+                cur_content->brother = node_maker(NULL, NULL, NUM_IMM, init_value);
+            }
+            cur_content->brother->son = node_maker(NULL, NULL, TYPE_BYTEWIDTH, symbol->size);
+        }
+
+        cur_asm_static_var->brother->son = init_content->brother;
+        free(init_content);
+        cur_asm_static_var = cur_asm_static_var->brother;
+        cur_static_var = cur_static_var->brother;
+    }
+
+    Node * return_asm_static_var = asm_static_var->brother;
+    free(asm_static_var);
+    return return_asm_static_var;
 }
 
 Node * asm_pass1_nt_function(Node * tag){
@@ -1221,15 +1309,20 @@ Node * code_generator(Node * parse_input, char * codegentree_name)
 
     printf("Code Generating Pass 1 Finished.\n");
 
-    asm_pass2_temp_to_stack(asm_pass1_top);
-    bin_tree_printer(asm_pass1_top);
+    if (asm_pass1_top->son->brother->brother != NULL) {
+        asm_pass2_temp_to_stack(asm_pass1_top->son->brother->brother);
+        bin_tree_printer(asm_pass1_top);
 
-    printf("Code Generating Pass 2 Finished.\n");
+        printf("Code Generating Pass 2 Finished.\n");
 
-    asm_pass3_prologue_maker(asm_pass1_top);
-    bin_tree_printer(asm_pass1_top);
+        asm_pass3_prologue_maker(asm_pass1_top->son->brother->brother);
+        bin_tree_printer(asm_pass1_top);
 
-    printf("Code Generating Pass 3 Finished.\n");
+        printf("Code Generating Pass 3 Finished.\n");
+    } else {
+        printf("함수가 없는 프로그램입니다. Codegen Pass 2, 3은 동작하지 않습니다.\n");
+    }
+    
     
 
     bin_tree_file_printer(asm_pass1_top, codegenfp);

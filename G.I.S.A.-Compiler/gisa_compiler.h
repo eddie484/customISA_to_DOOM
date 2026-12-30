@@ -248,6 +248,7 @@
 #define ASM_STATIC_LIST 211
 #define ASM_GLOBAL_LIST 212
 #define ASM_DATA_AREA   213
+#define ASM_STATIC_VAR  214
 
 #define ASM_MOV         400
 #define ASM_ADD         401
