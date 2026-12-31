@@ -1,6 +1,8 @@
 #include "gisa_compiler.h"
 
 
+Node * static_array_listing(Node * cur_content, Node * symbol_member, Node * type_tree_member);
+Node * static_struct_listing(Node * cur_content, Node * symbol_member, Str_mem_info * str_member);
 Node * asm_pass1_terminal(Node * tag);
 Node * asm_pass1_nt_program(Node * tag);
 Node * asm_pass1_nt_static_list(Node * tag);
@@ -45,27 +47,51 @@ void temp_loc_alloc(Symbol_info * temp_symbol, char * str) {
     }
 }
 
-int array_counter(Node * type) {
-    int count = 0;
-    if (type->token.token_number == TYPE_ARRAY) count += atoi(lexval_finder(type->token.token_value));
-    else return 1;
-    
-    if (type->son != NULL) count *= array_counter(type->son);
-    if (type->brother != NULL) count *= array_counter(type->brother);
+Node * static_array_listing(Node * cur_content, Node * symbol_member, Node * type_tree_member) {
 
-    return count;
-}
+    while (symbol_member != NULL) {
+        if (type_tree_member->token.token_number == TYPE_ARRAY) {
+            cur_content = static_array_listing(cur_content, symbol_member->son, type_tree_member->son);
+        } else if (type_tree_member->token.token_number == KW_STRUCT) {
+            cur_content = static_struct_listing(cur_content, symbol_member->son, struct_finder_from_struct_id(type_tree_member->token.token_value)->members);
+        } else {
+            if (symbol_member->token.token_number == SEM_SYMBOL) {
+                cur_content->brother = node_maker(NULL, NULL, SEM_SYMBOL, symbol_member->token.token_value);
+            } else {
+                cur_content->brother = node_maker(NULL, NULL, NUM_IMM, symbol_member->token.token_value);
+            }
+            cur_content = cur_content->brother;
+            cur_content->son = node_maker(NULL, NULL, TYPE_BYTEWIDTH, type_tree_size(type_tree_member));
+        }
 
-int array_flatter(Node * arr, int * flatten, int * type, int count) {
-    if (arr->token.token_number != NT_INIT) {
-        flatten[count] = arr->token.token_value;
-        type[count++] = arr->token.token_number;
+        symbol_member = symbol_member->brother;
     }
 
-    if (arr->son != NULL) count = array_flatter(arr->son, flatten, type, count);
-    if (arr->brother != NULL) count = array_flatter(arr->brother, flatten, type, count);
+    return cur_content;
+}
 
-    return count;
+Node * static_struct_listing(Node * cur_content, Node * symbol_member, Str_mem_info * str_member) {
+
+    while (str_member != NULL) {
+        if (str_member->type_tree->token.token_number == TYPE_ARRAY) {
+            cur_content = static_array_listing(cur_content, symbol_member->son, str_member->type_tree->son);
+        } else if (str_member->type_tree->token.token_number == KW_STRUCT) {
+            cur_content = static_struct_listing(cur_content, symbol_member->son, struct_finder_from_struct_id(str_member->type_tree->token.token_value)->members);
+        } else {
+            if (symbol_member->token.token_number == SEM_SYMBOL) {
+                cur_content->brother = node_maker(NULL, NULL, SEM_SYMBOL, symbol_member->token.token_value);
+            } else {
+                cur_content->brother = node_maker(NULL, NULL, NUM_IMM, symbol_member->token.token_value);
+            }
+            cur_content = cur_content->brother;
+            cur_content->son = node_maker(NULL, NULL, TYPE_BYTEWIDTH, type_tree_size(str_member->type_tree));
+        }
+
+        symbol_member = symbol_member->brother;
+        str_member = str_member->next_mem;
+    }
+
+    return cur_content;
 }
 
 
@@ -113,30 +139,29 @@ Node * asm_pass1_nt_static_list(Node * tag){
         Node * cur_content = init_content;
 
         if (symbol->type_tree->token.token_number == TYPE_ARRAY) {
-            if ((symbol->type_tree->token.token_number == TYPE_ARRAY || symbol->type_tree->token.token_number == KW_STRUCT) && symbol->init_val_list == NULL) {
+            if (symbol->init_val_list == NULL) {    // 초기값이 없는 배열일 경우
                 Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
                 symbol->init_val_list = static_init_type_checker(symbol->type_tree, empty_init);
                 free(empty_init);
             }
 
-            int flat_limit = array_counter(symbol->type_tree);
-            int * flat_array = malloc(sizeof(int) * flat_limit);
-            int * flat_array_type = malloc(sizeof(int) * flat_limit);   // token_number를 기록.
-            int count = array_flatter(symbol->init_val_list, flat_array, flat_array_type, 0);
+            Node * symbol_member = symbol->init_val_list;
+            static_array_listing(cur_content, symbol_member->son, symbol->type_tree->son);
             
-            for (int i = 0; i < count; i++) {
-                if (flat_array_type[i] == SEM_SYMBOL) {
-                    cur_content->brother = node_maker(NULL, NULL, SEM_SYMBOL, flat_array[i]);
-                } else {
-                    cur_content->brother = node_maker(NULL, NULL, NUM_IMM, flat_array[i]);
-                }
-                
-                cur_content = cur_content->brother;
-                cur_content->son = node_maker(NULL, NULL, TYPE_BYTEWIDTH, symbol->size / flat_limit);
+            
+        } else if (symbol->type_tree->token.token_number == KW_STRUCT) {
+            if (symbol->init_val_list == NULL) {    // 초기값이 없는 구조체일 경우
+                Node * empty_init = node_maker(NULL, NULL, NT_INIT, 0);
+                symbol->init_val_list = static_init_type_checker(symbol->type_tree, empty_init);
+                free(empty_init);
             }
+                    
+            Str_mem_info * str_member = struct_finder_from_struct_id(symbol->type_tree->token.token_value)->members;
+            Node * symbol_member = symbol->init_val_list;
+            if (symbol_member->token.token_number == NT_INIT) symbol_member = symbol_member->son;
 
-            free(flat_array);
-            free(flat_array_type);
+            static_struct_listing(cur_content, symbol_member, str_member);
+            
             
         } else {
             if (symbol->init_val_list != NULL && symbol->init_val_list->token.token_number == SEM_SYMBOL) {
